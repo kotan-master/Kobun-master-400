@@ -1408,71 +1408,14 @@
   <div class="modal-backdrop" id="auth-modal">
     <div class="modal">
       <h3 id="auth-modal-title">クラウド同期（Firebase）</h3>
-      <div id="auth-main-panel">
-        <input type="email" class="modal-input" id="auth-email" placeholder="メールアドレス" />
-        <div style="position:relative;margin-bottom:10px;">
-          <input type="password" class="modal-input" id="auth-pass" placeholder="パスワード（6文字以上）" style="margin-bottom:0;padding-right:64px;" />
-          <button type="button" id="toggle-pass-btn" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:var(--bg);color:var(--navy);font-size:0.74rem;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;">表示</button>
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:10px;cursor:pointer;">
-          <input type="checkbox" id="auth-remember" checked style="width:16px;height:16px;accent-color:var(--navy);" />
-          <span>ログイン状態を記録する（自動ログイン）</span>
-        </label>
-        <div class="modal-msg" id="auth-msg"></div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="primary-btn" id="auth-login-btn">ログイン</button>
-          <button class="secondary-btn" id="auth-google-btn" style="border-color:#cbd5e1;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8.7 12 .7 7.4.7 3.5 3.3 1.6 7.1l3.7 2.8C6.2 7.1 8.9 5 12 5z"/>
-              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
-              <path fill="#FBBC05" d="M5.3 14.1c-.2-.6-.4-1.3-.4-2.1s.1-1.4.4-2.1L1.6 7.1C.6 9.1 0 11.5 0 14s.6 4.9 1.6 6.9l3.7-2.8z"/>
-              <path fill="#34A853" d="M12 23.3c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.7 7.4 23.3 12 23.3z"/>
-            </svg>
-            <span>Googleでログイン</span>
-          </button>
-          <button class="secondary-btn" id="auth-signup-open-btn">新規登録</button>
-          <button class="fc-nav-btn" id="auth-close-btn">閉じる</button>
-        </div>
-      </div>
-
-      <!-- 新規登録方法の選択パネル -->
-      <div id="auth-signup-choice-panel" style="display:none;">
-        <p style="font-size:0.84rem;color:var(--muted);margin:0 0 12px;line-height:1.5;">
-          登録方法を選択してください。
-        </p>
-        <div class="modal-msg" id="auth-signup-msg"></div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="primary-btn" id="auth-signup-email-open-btn">メールアドレスで登録</button>
-          <button class="secondary-btn" id="auth-signup-google-btn" style="border-color:#cbd5e1;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8.7 12 .7 7.4.7 3.5 3.3 1.6 7.1l3.7 2.8C6.2 7.1 8.9 5 12 5z"/>
-              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
-              <path fill="#FBBC05" d="M5.3 14.1c-.2-.6-.4-1.3-.4-2.1s.1-1.4.4-2.1L1.6 7.1C.6 9.1 0 11.5 0 14s.6 4.9 1.6 6.9l3.7-2.8z"/>
-              <path fill="#34A853" d="M12 23.3c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l3.7 2.8C3.5 20.7 7.4 23.3 12 23.3z"/>
-            </svg>
-            <span>Googleアカウントで登録</span>
-          </button>
-          <button class="fc-nav-btn" id="auth-signup-back-btn">戻る</button>
-        </div>
-      </div>
-
-      <!-- メールアドレス新規登録の専用フォーム -->
-      <div id="auth-signup-email-panel" style="display:none;">
-        <input type="text" class="modal-input" id="signup-name" placeholder="ランキング表示名" maxlength="20" />
-        <input type="email" class="modal-input" id="signup-email" placeholder="メールアドレス" />
-        <div style="position:relative;margin-bottom:10px;">
-          <input type="password" class="modal-input" id="signup-pass" placeholder="パスワード（6文字以上）" style="margin-bottom:0;padding-right:64px;" />
-          <button type="button" id="toggle-signup-pass-btn" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:var(--bg);color:var(--navy);font-size:0.74rem;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;">表示</button>
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:10px;cursor:pointer;">
-          <input type="checkbox" id="signup-remember" checked style="width:16px;height:16px;accent-color:var(--navy);" />
-          <span>ログイン状態を記録する（自動ログイン）</span>
-        </label>
-        <div class="modal-msg" id="signup-email-msg"></div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="primary-btn" id="auth-signup-submit-btn">登録する</button>
-          <button class="fc-nav-btn" id="auth-signup-email-back-btn">戻る</button>
-        </div>
+      <input type="text" class="modal-input" id="auth-name" placeholder="ランキング表示名（新規登録時）" maxlength="20" />
+      <input type="email" class="modal-input" id="auth-email" placeholder="メールアドレス" />
+      <input type="password" class="modal-input" id="auth-pass" placeholder="パスワード（6文字以上）" />
+      <div class="modal-msg" id="auth-msg"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="primary-btn" id="auth-login-btn">ログイン</button>
+        <button class="secondary-btn" id="auth-signup-btn">新規登録</button>
+        <button class="fc-nav-btn" id="auth-close-btn">閉じる</button>
       </div>
     </div>
   </div>
@@ -1515,11 +1458,7 @@
       signOut,
       deleteUser,
       setPersistence,
-      browserLocalPersistence,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult
+      browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
@@ -1941,8 +1880,6 @@
     // Firebase Setup (optional global injection support)
     let auth = null, db = null, currentUser = null;
     const appId = typeof __app_id !== "undefined" ? __app_id : "kobun400";
-    const SAVED_CRED_KEY = "kobun400_saved_cred";
-    let autoLoginTried = false;
     try {
       const cfg = {
         apiKey: "AIzaSyAxYfaHN27-N4x4MuKjKSrrPxCuoJP1ZDc",
@@ -1964,20 +1901,6 @@
           } catch (e) {
             console.warn("Persistence error:", e);
           }
-          // リダイレクト方式でGoogleログインから戻ってきた場合の結果を受け取る
-          try {
-            const redirectCred = await getRedirectResult(auth);
-            if (redirectCred && redirectCred.user) {
-              currentUser = redirectCred.user;
-              if (!displayName) {
-                displayName = redirectCred.user.displayName || (redirectCred.user.email ? redirectCred.user.email.split("@")[0] : "名無し");
-              }
-              await saveToCloud();
-              await syncPublicRanking();
-            }
-          } catch (e) {
-            console.warn("Redirect result error:", e);
-          }
           onAuthStateChanged(auth, async (user) => {
             currentUser = user;
             updateAuthUI();
@@ -1985,19 +1908,6 @@
               await loadFromCloud(user.uid);
               updateHomeStats();
               renderList();
-            } else if (!autoLoginTried) {
-              autoLoginTried = true;
-              try {
-                const raw = localStorage.getItem(SAVED_CRED_KEY);
-                if (raw) {
-                  const saved = JSON.parse(raw);
-                  if (saved && saved.email && saved.pass) {
-                    await signInWithEmailAndPassword(auth, saved.email, saved.pass);
-                  }
-                }
-              } catch (err) {
-                console.warn("Auto login failed:", err);
-              }
             }
           });
         })();
@@ -2328,7 +2238,6 @@
           await deleteDoc(doc(db, "artifacts", appId, "public", "data", "leaderboard", uid));
         }
         await deleteUser(currentUser);
-        try { localStorage.removeItem(SAVED_CRED_KEY); } catch (e) {}
         historyMap = {};
         recentOrder = [];
         dailyStats = {};
@@ -2371,143 +2280,31 @@
     document.getElementById("open-auth-btn")?.addEventListener("click", () => {
       closeDrawer();
       authMsg.textContent = auth ? "" : "Firebase設定が未接続です";
-      document.getElementById("auth-modal-title").textContent = "クラウド同期（Firebase）";
-      document.getElementById("auth-main-panel").style.display = "block";
-      document.getElementById("auth-signup-choice-panel").style.display = "none";
-      document.getElementById("auth-signup-email-panel").style.display = "none";
       authModal.classList.add("open");
-    });
-    document.getElementById("toggle-pass-btn")?.addEventListener("click", () => {
-      const passInput = document.getElementById("auth-pass");
-      const toggleBtn = document.getElementById("toggle-pass-btn");
-      if (passInput.type === "password") {
-        passInput.type = "text";
-        toggleBtn.textContent = "非表示";
-      } else {
-        passInput.type = "password";
-        toggleBtn.textContent = "表示";
-      }
-    });
-    document.getElementById("toggle-signup-pass-btn")?.addEventListener("click", () => {
-      const passInput = document.getElementById("signup-pass");
-      const toggleBtn = document.getElementById("toggle-signup-pass-btn");
-      if (passInput.type === "password") {
-        passInput.type = "text";
-        toggleBtn.textContent = "非表示";
-      } else {
-        passInput.type = "password";
-        toggleBtn.textContent = "表示";
-      }
     });
     document.getElementById("auth-close-btn")?.addEventListener("click", () => authModal.classList.remove("open"));
     document.getElementById("auth-login-btn")?.addEventListener("click", async () => {
       if (!auth) { authMsg.textContent = "Firebase設定が未接続です"; return; }
-      const email = document.getElementById("auth-email").value.trim();
-      const pass = document.getElementById("auth-pass").value;
-      const remember = document.getElementById("auth-remember")?.checked;
       try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        try {
-          if (remember) {
-            localStorage.setItem(SAVED_CRED_KEY, JSON.stringify({ email, pass }));
-          } else {
-            localStorage.removeItem(SAVED_CRED_KEY);
-          }
-        } catch (e) {}
+        await signInWithEmailAndPassword(auth, document.getElementById("auth-email").value.trim(), document.getElementById("auth-pass").value);
         authModal.classList.remove("open");
       } catch (e) { authMsg.textContent = "ログイン失敗: " + e.message; }
     });
-    // 「新規登録」ボタンを押したら登録方法の選択画面へ切り替える
-    document.getElementById("auth-signup-open-btn")?.addEventListener("click", () => {
+    document.getElementById("auth-signup-btn")?.addEventListener("click", async () => {
       if (!auth) { authMsg.textContent = "Firebase設定が未接続です"; return; }
-      document.getElementById("auth-signup-msg").textContent = "";
-      document.getElementById("auth-modal-title").textContent = "新規登録";
-      document.getElementById("auth-main-panel").style.display = "none";
-      document.getElementById("auth-signup-email-panel").style.display = "none";
-      document.getElementById("auth-signup-choice-panel").style.display = "block";
-    });
-    document.getElementById("auth-signup-back-btn")?.addEventListener("click", () => {
-      document.getElementById("auth-modal-title").textContent = "クラウド同期（Firebase）";
-      document.getElementById("auth-signup-choice-panel").style.display = "none";
-      document.getElementById("auth-signup-email-panel").style.display = "none";
-      document.getElementById("auth-main-panel").style.display = "block";
-    });
-    // 「メールアドレスで登録」を押したら専用フォームへ切り替える
-    document.getElementById("auth-signup-email-open-btn")?.addEventListener("click", () => {
-      document.getElementById("signup-email-msg").textContent = "";
-      document.getElementById("auth-modal-title").textContent = "メールアドレスで登録";
-      document.getElementById("auth-signup-choice-panel").style.display = "none";
-      document.getElementById("auth-signup-email-panel").style.display = "block";
-    });
-    document.getElementById("auth-signup-email-back-btn")?.addEventListener("click", () => {
-      document.getElementById("auth-modal-title").textContent = "新規登録";
-      document.getElementById("auth-signup-email-panel").style.display = "none";
-      document.getElementById("auth-signup-choice-panel").style.display = "block";
-    });
-    // メールアドレスで登録（専用フォームから実行）
-    document.getElementById("auth-signup-submit-btn")?.addEventListener("click", async () => {
-      const signupMsg = document.getElementById("signup-email-msg");
-      if (!auth) { signupMsg.textContent = "Firebase設定が未接続です"; return; }
-      const nameVal = (document.getElementById("signup-name").value || "").trim();
-      const email = document.getElementById("signup-email").value.trim();
-      const pass = document.getElementById("signup-pass").value;
-      const remember = document.getElementById("signup-remember")?.checked;
-      if (!nameVal) { signupMsg.textContent = "ランキング表示名を入力してください"; return; }
-      if (!email) { signupMsg.textContent = "メールアドレスを入力してください"; return; }
-      if (!pass || pass.length < 6) { signupMsg.textContent = "パスワードは6文字以上で入力してください"; return; }
+      const nameVal = (document.getElementById("auth-name").value || "").trim();
+      if (!nameVal) { authMsg.textContent = "ランキング表示名を入力してください"; return; }
       try {
-        const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        try {
-          if (remember) {
-            localStorage.setItem(SAVED_CRED_KEY, JSON.stringify({ email, pass }));
-          } else {
-            localStorage.removeItem(SAVED_CRED_KEY);
-          }
-        } catch (e) {}
+        const cred = await createUserWithEmailAndPassword(auth, document.getElementById("auth-email").value.trim(), document.getElementById("auth-pass").value);
         displayName = nameVal;
         currentUser = cred.user;
         await saveToCloud();
         await syncPublicRanking();
         updateAuthUI();
         authModal.classList.remove("open");
-      } catch (e) { signupMsg.textContent = "登録失敗: " + e.message; }
+      } catch (e) { authMsg.textContent = "登録失敗: " + e.message; }
     });
-    // Googleログイン・新規登録の共通処理
-    async function handleGoogleAuth(msgEl) {
-      if (!auth) { msgEl.textContent = "Firebase設定が未接続です"; return; }
-      msgEl.textContent = "";
-      try {
-        const provider = new GoogleAuthProvider();
-        const cred = await signInWithPopup(auth, provider);
-        currentUser = cred.user;
-        if (!displayName) {
-          displayName = cred.user.displayName || (cred.user.email ? cred.user.email.split("@")[0] : "名無し");
-        }
-        await saveToCloud();
-        await syncPublicRanking();
-        updateAuthUI();
-        authModal.classList.remove("open");
-      } catch (e) {
-        if (e.code === "auth/unauthorized-domain") {
-          msgEl.textContent = "このURLはFirebaseの「承認済みドメイン」に未登録です。Authentication → Settings → 承認済みドメイン に現在のドメインを追加してください。";
-        } else if (e.code === "auth/operation-not-allowed") {
-          msgEl.textContent = "FirebaseでGoogleログインが有効になっていません。Authentication → Sign-in method で有効にしてください。";
-        } else if (e.code === "auth/popup-blocked" || e.code === "auth/cancelled-popup-request") {
-          try {
-            const provider = new GoogleAuthProvider();
-            await signInWithRedirect(auth, provider);
-          } catch (re) {
-            msgEl.textContent = "Googleログイン失敗: " + re.message;
-          }
-        } else {
-          msgEl.textContent = "Googleログイン失敗: " + e.message;
-        }
-      }
-    }
-    document.getElementById("auth-google-btn")?.addEventListener("click", () => handleGoogleAuth(authMsg));
-    document.getElementById("auth-signup-google-btn")?.addEventListener("click", () => handleGoogleAuth(document.getElementById("auth-signup-msg")));
     document.getElementById("logout-btn")?.addEventListener("click", async () => {
-      try { localStorage.removeItem(SAVED_CRED_KEY); } catch (e) {}
       if (auth) await signOut(auth);
       closeDrawer();
     });
