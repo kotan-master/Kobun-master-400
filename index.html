@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>古文400 確認テスト＆単語一覧</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --navy-soft: #eff6ff;
+      --blue: #2563eb;
+      --orange: #d97706;
+      --orange-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .brand-main {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Borderless fixed-feel menu button */
+    .menu-btn {
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0;
+      z-index: 60;
+    }
+    .menu-btn span {
+      display: block;
+      width: 26px;
+      height: 2.5px;
+      background: var(--navy);
+      border-radius: 2px;
+      transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+    .menu-btn.is-open span:nth-child(1) {
+      transform: translateY(8.5px) rotate(45deg);
+    }
+    .menu-btn.is-open span:nth-child(2) {
+      opacity: 0;
+    }
+    .menu-btn.is-open span:nth-child(3) {
+      transform: translateY(-8.5px) rotate(-45deg);
+    }
+
+    /* Menu Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      width: min(300px, calc(100vw - 24px));
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+      border: 1px solid var(--border);
+      z-index: 55;
+      padding: 16px;
+      transform: translateY(-10px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.2s ease;
+    }
+    .drawer.open {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 4px 10px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .drawer-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .drawer-item:active {
+      background: var(--navy-soft);
+    }
+    .drawer-item.danger {
+      color: var(--red);
+    }
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+    .auth-status-mini {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 6px 10px;
+      background: var(--bg);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px 48px;
+    }
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    /* Home */
+    .hero {
+      text-align: center;
+      padding: 16px 4px 20px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .home-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .home-card {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .home-card:active {
+      transform: scale(0.985);
+      border-color: var(--navy);
+    }
+    .home-card-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .home-card-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .home-card-arrow {
+      font-size: 1.2rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-left: 12px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+      padding: 14px 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--navy);
+    }
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Setup Card */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .section-lbl {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 10px;
+    }
+    .mode-option {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .mode-option.selected {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+    .mode-option-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .mode-option-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .mode-check {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--navy);
+      opacity: 0;
+    }
+    .mode-option.selected .mode-check {
+      opacity: 1;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .pill-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .range-input {
+      width: 78px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .legend-bar {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    .dot-fast { background: var(--blue); }
+    .dot-slow { background: var(--orange); }
+    .dot-ng { background: var(--red); }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--navy);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .primary-btn:active {
+      background: var(--navy-dark);
+      transform: scale(0.99);
+    }
+    .secondary-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .danger-soft-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px solid #fecaca;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Quiz View - Compact so all 4 options fit on screen */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+    .q-chip {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--navy-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+    }
+    .q-timer {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--card);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      min-width: 58px;
+      text-align: center;
+    }
+    .q-progress {
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .q-progress-fill {
+      height: 100%;
+      background: var(--navy);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 8px;
+    }
+    .q-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .q-prompt-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .hist-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hist-lbl {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+    .hdot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e2e8f0;
+    }
+    .hdot.fast { background: var(--blue); }
+    .hdot.slow { background: var(--orange); }
+    .hdot.ng { background: var(--red); }
+
+    .q-word {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.25;
+      margin: 2px 0;
+    }
+    .q-word.is-meaning {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .opt-btn {
+      width: 100%;
+      height: 62px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      overflow: hidden;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .opt-btn:disabled {
+      cursor: default;
+    }
+    .opt-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .opt-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .opt-btn.is-correct {
+      border-color: var(--blue);
+      background: var(--navy-soft);
+    }
+    .opt-btn.is-correct .opt-num {
+      background: var(--blue);
+      color: #fff;
+    }
+    .opt-btn.is-slow {
+      border-color: var(--orange);
+      background: var(--orange-soft);
+    }
+    .opt-btn.is-slow .opt-num {
+      background: var(--orange);
+      color: #fff;
+    }
+    .opt-btn.is-wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+    .opt-btn.is-wrong .opt-num {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Wrong Feedback Box */
+    .feedback-box {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1.5px solid #fecaca;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .feedback-box.show {
+      display: block;
+    }
+    .fb-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 900;
+      color: var(--red);
+      font-size: 0.9rem;
+    }
+    .fb-card {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+    .fb-card-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 1px;
+    }
+    .fb-card-lbl.wrong {
+      color: var(--red);
+    }
+    .fb-card-word {
+      font-size: 0.9rem;
+      font-weight: 900;
+      margin-bottom: 1px;
+    }
+    .fb-card-mean {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .fb-tip {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* Floating Judgment Symbol Overlay (No background box) */
+    .judge-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 80;
+    }
+    .judge-mark {
+      font-size: 130px;
+      font-weight: 900;
+      line-height: 1;
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    .judge-mark.animate {
+      animation: markPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .judge-mark.fast { color: var(--blue); }
+    .judge-mark.slow { color: var(--orange); }
+    .judge-mark.ng { color: var(--red); }
+
+    @keyframes markPop {
+      0% { opacity: 0; transform: scale(0.45); }
+      30% { opacity: 0.95; transform: scale(1.08); }
+      75% { opacity: 0.9; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.18); }
+    }
+
+    /* Result View */
+    .result-head {
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin: 4px 0 14px;
+    }
+    .donut-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 6px 0 14px;
+    }
+    .donut {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      background: conic-gradient(var(--blue) 0% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .donut-inner {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .donut-score {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .donut-rate {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .review-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .review-word {
+      font-size: 0.95rem;
+      font-weight: 900;
+    }
+    .review-mean {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .review-badge {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .review-badge.fast { color: var(--blue); }
+    .review-badge.slow { color: var(--orange); }
+    .review-badge.ng { color: var(--red); }
+
+    /* Flashcard View */
+    .fc-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .fc-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .fc-chip.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+    .fc-range-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .fc-range-input {
+      width: 60px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      text-align: center;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--card);
+    }
+    .fc-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .fc-stage {
+      perspective: 1100px;
+      margin: 10px 0 12px;
+      touch-action: none;
+      position: relative;
+    }
+    .fc-swipe-label {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 5px 14px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .fc-swipe-label.show {
+      opacity: 1;
+    }
+    .fc-card {
+      width: 100%;
+      min-height: 220px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .fc-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .fc-card.is-dragging {
+      transition: none !important;
+    }
+    .fc-card.is-leaving {
+      transition: transform 0.24s ease-out, opacity 0.22s ease-out !important;
+      opacity: 0;
+    }
+    .fc-tint {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 5;
+      transition: opacity 0.12s ease;
+    }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .fc-back {
+      transform: rotateY(180deg);
+      background: var(--navy-soft);
+      border-color: #bfdbfe;
+    }
+    .fc-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--navy-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .fc-front-text {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .fc-front-text.is-meaning {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+    .fc-back-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .fc-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .fc-swipe-guide {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .fc-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .fc-nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .fc-nav-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* List View */
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .list-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .list-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .list-item-word {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .list-item-mean {
+      font-size: 0.82rem;
+      color: var(--text);
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+    .list-item-foot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      width: min(380px, 100%);
+      background: var(--card);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    }
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+    .modal-msg {
+      font-size: 0.78rem;
+      color: var(--red);
+      margin-bottom: 8px;
+      min-height: 18px;
+      font-weight: 700;
+    }
+
+    /* Stats & Ranking */
+    .rank-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rank-item.is-me {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .rank-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rank-item.is-top .rank-num {
+      background: var(--navy);
+      color: #fff;
+    }
+    .rank-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rank-score {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+    .daily-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .daily-date {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .daily-badges {
+      display: flex;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand" id="brand-home">
+      <span class="brand-main">古文400</span>
+      <span class="brand-sub">確認テスト＆単語一覧</span>
+    </div>
+    <button class="menu-btn" id="menu-btn" aria-label="メニュー">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-title">メニュー</div>
+    <div class="auth-status-mini" id="auth-status-mini">未ログイン（端末内のみ）</div>
+    <button class="drawer-item" id="nav-home"><span>ホーム</span><span>›</span></button>
+    <button class="drawer-item" id="nav-setup"><span>確認テスト</span><span>›</span></button>
+    <button class="drawer-item" id="nav-fc"><span>暗記カード</span><span>›</span></button>
+    <button class="drawer-item" id="nav-list"><span>単語一覧</span><span>›</span></button>
+    <button class="drawer-item" id="nav-ranking"><span>記録・ランキング</span><span>›</span></button>
+    <div class="drawer-divider"></div>
+    <button class="drawer-item" id="open-profile-btn" style="display:none;"><span>表示名を変更</span><span>›</span></button>
+    <button class="drawer-item" id="open-auth-btn"><span>ログイン / 新規登録</span><span>›</span></button>
+    <button class="drawer-item danger" id="logout-btn" style="display:none;"><span>ログアウト</span><span>›</span></button>
+    <button class="drawer-item danger" id="open-delete-account-btn" style="display:none;"><span>アカウントを削除</span><span>›</span></button>
+    <button class="drawer-item danger" id="menu-reset-btn"><span>履歴をリセット</span></button>
+  </aside>
+
+  <main class="container">
+    <!-- HOME -->
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <h1>古文単語400</h1>
+        <p>4択でスピードと正確さをチェック。誤答時は判別ポイントを表示</p>
+      </div>
+      <div class="home-cards">
+        <button class="home-card" id="go-setup-btn">
+          <div>
+            <div class="home-card-title">確認テスト</div>
+            <div class="home-card-desc">4択でスピードと正確さをチェック。誤答時は判別ポイントを表示</div>
+          </div>
+          <span class="home-card-arrow">›</span>
+        </button>
+        <button class="home-card" id="go-fc-btn">
+          <div>
+            <div class="home-card-title">暗記カード</div>
+            <div class="home-card-desc">タップで反転、スワイプで「覚えた / まだ」を記録</div>
+          </div>
+          <span class="home-card-arrow">›</span>
+        </button>
+        <button class="home-card" id="go-list-btn">
+          <div>
+            <div class="home-card-title">単語一覧</div>
+            <div class="home-card-desc">検索・並び替え・直近の正誤履歴を確認</div>
+          </div>
+          <span class="home-card-arrow">›</span>
+        </button>
+        <button class="home-card" id="go-ranking-btn">
+          <div>
+            <div class="home-card-title">記録・ランキング</div>
+            <div class="home-card-desc">日毎の挑戦数・正誤数、累計正解数ランキング</div>
+          </div>
+          <span class="home-card-arrow">›</span>
+        </button>
+      </div>
+      <div class="stats-row">
+        <div>
+          <div class="stat-val" id="stat-total">404</div>
+          <div class="stat-lbl">収録語数</div>
+        </div>
+        <div>
+          <div class="stat-val" id="stat-studied">0</div>
+          <div class="stat-lbl">学習済み</div>
+        </div>
+        <div>
+          <div class="stat-val" id="stat-wrong">0</div>
+          <div class="stat-lbl">誤答あり</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section class="view" id="view-setup">
+      <div class="panel">
+        <h2 class="section-lbl">出題モードを選択</h2>
+        <button class="mode-option selected" data-mode="w2m">
+          <div>
+            <div class="mode-option-title">古語 → 意味</div>
+            <div class="mode-option-desc">表示された古文単語の正しい意味を4択から選びます。</div>
+          </div>
+          <span class="mode-check">✓</span>
+        </button>
+        <button class="mode-option" data-mode="m2w">
+          <div>
+            <div class="mode-option-title">意味 → 古語</div>
+            <div class="mode-option-desc">意味に当てはまる古文単語を4択から選びます。</div>
+          </div>
+          <span class="mode-check">✓</span>
+        </button>
+
+        <h2 class="section-lbl" style="margin-top:16px;">出題数</h2>
+        <div class="pill-row">
+          <button class="pill-btn active" data-count="10">10問</button>
+          <button class="pill-btn" data-count="20">20問</button>
+          <button class="pill-btn" data-count="30">30問</button>
+        </div>
+
+        <h2 class="section-lbl">出題範囲（単語番号）</h2>
+        <div class="range-row">
+          <input type="number" class="range-input" id="quiz-start" value="1" min="1" max="400" />
+          <span>〜</span>
+          <input type="number" class="range-input" id="quiz-end" value="400" min="1" max="400" />
+          <button class="pill-btn" id="quiz-all-range">全範囲</button>
+        </div>
+
+        <div class="legend-bar">
+          <span><span class="dot dot-fast"></span>3秒以内に正解</span>
+          <span><span class="dot dot-slow"></span>3秒以上で正解</span>
+          <span><span class="dot dot-ng"></span>誤答</span>
+        </div>
+
+        <button class="primary-btn" id="start-quiz-btn">テスト開始</button>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="view" id="view-quiz">
+      <div class="quiz-top">
+        <span class="q-chip" id="q-counter">第 1 / 10 問</span>
+        <span class="q-chip" id="q-mode-chip">古語 → 意味</span>
+        <span class="q-timer" id="q-timer">0.0 秒</span>
+      </div>
+      <div class="q-progress"><div class="q-progress-fill" id="q-progress-fill"></div></div>
+
+      <div class="q-card">
+        <div class="q-card-head">
+          <span class="q-prompt-lbl" id="q-prompt-lbl">次の古文単語の意味は？</span>
+          <div class="hist-dots" id="q-hist-dots"></div>
+        </div>
+        <div class="q-word" id="q-word"></div>
+      </div>
+
+      <div class="options-list" id="options-list"></div>
+
+      <div class="feedback-box" id="feedback-box">
+        <div class="fb-head">
+          <span>× 不正解</span>
+          <span id="fb-time"></span>
+        </div>
+        <div class="fb-card">
+          <div class="fb-card-lbl">正解の単語</div>
+          <div class="fb-card-word" id="fb-correct-word"></div>
+          <div class="fb-card-mean" id="fb-correct-mean"></div>
+        </div>
+        <div class="fb-card">
+          <div class="fb-card-lbl wrong">あなたが選んだ語</div>
+          <div class="fb-card-word" id="fb-chosen-word"></div>
+          <div class="fb-card-mean" id="fb-chosen-mean"></div>
+        </div>
+        <div class="fb-tip">判別ポイント：両方の核心的な意味を見比べて覚えておきましょう。</div>
+        <button class="primary-btn" id="next-q-btn">次の問題へ</button>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section class="view" id="view-result">
+      <h2 class="result-head">テスト結果</h2>
+      <div class="donut-wrap">
+        <div class="donut" id="result-donut">
+          <div class="donut-inner">
+            <div class="donut-score" id="result-score">0 / 10</div>
+            <div class="donut-rate" id="result-rate">正答率 0%</div>
+          </div>
+        </div>
+      </div>
+      <div class="legend-bar" id="result-legend"></div>
+      <div class="result-actions">
+        <button class="primary-btn" id="retry-same-btn">もう一度同じ設定で行う</button>
+        <button class="danger-soft-btn" id="retry-wrong-btn">間違えた問題だけやり直す</button>
+        <button class="secondary-btn" id="result-home-btn">メニューに戻る</button>
+      </div>
+      <div class="section-lbl">解答のふりかえり</div>
+      <div class="review-list" id="review-list"></div>
+    </section>
+
+    <!-- FLASHCARD -->
+    <section class="view" id="view-fc">
+      <div class="fc-controls">
+        <button class="fc-chip active" id="fc-filter-all">全404語</button>
+        <button class="fc-chip" id="fc-filter-wrong">誤答あり</button>
+        <button class="fc-chip" id="fc-dir-btn">表：古語 → 裏：意味</button>
+        <button class="fc-chip" id="fc-shuffle-btn">シャッフル</button>
+      </div>
+      <div class="fc-range-row">
+        <span>範囲：</span>
+        <input type="number" class="fc-range-input" id="fc-start" value="1" min="1" max="400" />
+        <span>〜</span>
+        <input type="number" class="fc-range-input" id="fc-end" value="400" min="1" max="400" />
+        <button class="fc-chip" id="fc-apply-range">適用</button>
+        <button class="fc-chip" id="fc-all-range">全範囲</button>
+      </div>
+      <div class="fc-meta">
+        <span id="fc-counter">1 / 404</span>
+        <div class="hist-dots" id="fc-hist-dots"></div>
+      </div>
+      <div class="q-progress"><div class="q-progress-fill" id="fc-progress-fill"></div></div>
+
+      <div class="fc-stage" id="fc-stage">
+        <div class="fc-swipe-label" id="fc-swipe-label"></div>
+        <div class="fc-card" id="fc-card">
+          <div class="fc-face fc-front">
+            <div class="fc-tint" id="fc-tint-front"></div>
+            <span class="fc-badge" id="fc-front-badge">古語</span>
+            <div class="fc-front-text" id="fc-front-text"></div>
+            <div class="fc-hint">タップで裏返す</div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="fc-tint" id="fc-tint-back"></div>
+            <span class="fc-badge" id="fc-back-badge">意味</span>
+            <div class="fc-back-text" id="fc-back-text"></div>
+            <div class="fc-hint">タップで戻る</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-swipe-guide">右＝覚えた ／ 左＝まだ ／ 上＝次へ ／ 下＝前へ</div>
+      <div class="fc-btn-row">
+        <button class="danger-soft-btn" id="fc-ng-btn">まだ</button>
+        <button class="primary-btn" id="fc-ok-btn">覚えた</button>
+      </div>
+      <div class="fc-nav-row">
+        <button class="fc-nav-btn" id="fc-prev-btn">← 前へ</button>
+        <button class="fc-nav-btn" id="fc-next-btn">次へ →</button>
+      </div>
+    </section>
+
+    <!-- LIST -->
+    <section class="view" id="view-list">
+      <input type="search" class="search-input" id="list-search" placeholder="番号・見出し語・意味で検索..." />
+      <div class="pill-row">
+        <button class="pill-btn active" data-sort="id">番号通り</button>
+        <button class="pill-btn" data-sort="recent">直近に答えた単語</button>
+        <button class="pill-btn" data-sort="wrong">間違えた回数が多い単語</button>
+      </div>
+      <div class="list-meta-row">
+        <span id="list-count">全 404 語を表示中</span>
+        <button class="fc-chip" style="color:var(--red);border-color:#fecaca;" id="list-reset-btn">履歴をリセット</button>
+      </div>
+      <div id="list-container"></div>
+    </section>
+
+    <!-- RANKING & DAILY STATS -->
+    <section class="view" id="view-ranking">
+      <div class="stats-row" style="margin-bottom:14px;">
+        <div>
+          <div class="stat-val" id="rk-total-attempts">0</div>
+          <div class="stat-lbl">累計挑戦数</div>
+        </div>
+        <div>
+          <div class="stat-val" id="rk-total-correct" style="color:var(--blue);">0</div>
+          <div class="stat-lbl">全正解数</div>
+        </div>
+        <div>
+          <div class="stat-val" id="rk-total-wrong" style="color:var(--red);">0</div>
+          <div class="stat-lbl">累計誤答数</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px;padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-size:0.72rem;font-weight:700;color:var(--muted);">ランキング表示名</div>
+            <div style="font-size:1rem;font-weight:900;color:var(--navy);" id="rk-my-name">未ログイン</div>
+          </div>
+          <button class="fc-chip active" id="rk-edit-name-btn" style="display:none;">名前を変更</button>
+          <button class="fc-chip active" id="rk-login-prompt-btn">ログイン</button>
+        </div>
+      </div>
+
+      <div class="pill-row" style="margin-bottom:12px;">
+        <button class="pill-btn active" id="rk-tab-board">全体ランキング</button>
+        <button class="pill-btn" id="rk-tab-daily">日毎の記録</button>
+      </div>
+
+      <div id="rk-board-panel">
+        <div id="rk-board-list"></div>
+      </div>
+      <div id="rk-daily-panel" style="display:none;">
+        <div id="rk-daily-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="judge-overlay"><div class="judge-mark" id="judge-mark"></div></div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal">
+      <h3 id="auth-modal-title">クラウド同期（Firebase）</h3>
+      <div id="auth-main-panel">
+        <input type="email" class="modal-input" id="auth-email" placeholder="メールアドレス" />
+        <div style="position:relative;margin-bottom:10px;">
+          <input type="password" class="modal-input" id="auth-pass" placeholder="パスワード（6文字以上）" style="margin-bottom:0;padding-right:64px;" />
+          <button type="button" id="toggle-pass-btn" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:var(--bg);color:var(--navy);font-size:0.74rem;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;">表示</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:10px;cursor:pointer;">
+          <input type="checkbox" id="auth-remember" checked style="width:16px;height:16px;accent-color:var(--navy);" />
+          <span>ログイン状態を記録する（自動ログイン）</span>
+        </label>
+        <div class="modal-msg" id="auth-msg"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="primary-btn" id="auth-login-btn">ログイン</button>
+          <button class="secondary-btn" id="auth-google-btn" style="border-color:#cbd5e1;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8.7 12 .7 7.4.7 3.5 3.3 1.6 7.1l3.7 2.8C6.2 7.1 8.9 5 12 5z"/>
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+              <path fill="#FBBC05" d="M5.3 14.1c-.2-.6-.4-1.3-.4-2.1s.1-1.4.4-2.1L1.6 7.1C.6 9.1 0 11.5 0 14s.6 4.9 1.6 6.9l3.7-2.8z"/>
+              <path fill="#34A853" d="M12 23.3c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.7 7.4 23.3 12 23.3z"/>
+            </svg>
+            <span>Googleでログイン</span>
+          </button>
+          <button class="secondary-btn" id="auth-signup-open-btn">新規登録</button>
+          <button class="fc-nav-btn" id="auth-close-btn">閉じる</button>
+        </div>
+      </div>
+
+      <!-- 新規登録方法の選択パネル -->
+      <div id="auth-signup-choice-panel" style="display:none;">
+        <p style="font-size:0.84rem;color:var(--muted);margin:0 0 12px;line-height:1.5;">
+          登録方法を選択してください。
+        </p>
+        <div class="modal-msg" id="auth-signup-msg"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="primary-btn" id="auth-signup-email-open-btn">メールアドレスで登録</button>
+          <button class="secondary-btn" id="auth-signup-google-btn" style="border-color:#cbd5e1;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8.7 12 .7 7.4.7 3.5 3.3 1.6 7.1l3.7 2.8C6.2 7.1 8.9 5 12 5z"/>
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+              <path fill="#FBBC05" d="M5.3 14.1c-.2-.6-.4-1.3-.4-2.1s.1-1.4.4-2.1L1.6 7.1C.6 9.1 0 11.5 0 14s.6 4.9 1.6 6.9l3.7-2.8z"/>
+              <path fill="#34A853" d="M12 23.3c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l3.7 2.8C3.5 20.7 7.4 23.3 12 23.3z"/>
+            </svg>
+            <span>Googleアカウントで登録</span>
+          </button>
+          <button class="fc-nav-btn" id="auth-signup-back-btn">戻る</button>
+        </div>
+      </div>
+
+      <!-- メールアドレス新規登録の専用フォーム -->
+      <div id="auth-signup-email-panel" style="display:none;">
+        <input type="text" class="modal-input" id="signup-name" placeholder="ランキング表示名" maxlength="20" />
+        <input type="email" class="modal-input" id="signup-email" placeholder="メールアドレス" />
+        <div style="position:relative;margin-bottom:10px;">
+          <input type="password" class="modal-input" id="signup-pass" placeholder="パスワード（6文字以上）" style="margin-bottom:0;padding-right:64px;" />
+          <button type="button" id="toggle-signup-pass-btn" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:var(--bg);color:var(--navy);font-size:0.74rem;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;">表示</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:10px;cursor:pointer;">
+          <input type="checkbox" id="signup-remember" checked style="width:16px;height:16px;accent-color:var(--navy);" />
+          <span>ログイン状態を記録する（自動ログイン）</span>
+        </label>
+        <div class="modal-msg" id="signup-email-msg"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="primary-btn" id="auth-signup-submit-btn">登録する</button>
+          <button class="fc-nav-btn" id="auth-signup-email-back-btn">戻る</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE NAME MODAL -->
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="modal">
+      <h3>ランキング表示名の変更</h3>
+      <input type="text" class="modal-input" id="profile-name-input" placeholder="新しい表示名（20文字以内）" maxlength="20" />
+      <div class="modal-msg" id="profile-msg"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="primary-btn" id="profile-save-btn">保存する</button>
+        <button class="fc-nav-btn" id="profile-close-btn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE ACCOUNT MODAL -->
+  <div class="modal-backdrop" id="delete-account-modal">
+    <div class="modal">
+      <h3 style="color:var(--red);">アカウントを削除</h3>
+      <p style="font-size:0.84rem;color:var(--muted);margin:0 0 12px;line-height:1.5;">
+        クラウドに保存された学習履歴・日毎の記録・ランキング情報、およびログインアカウントを完全に削除します。この操作は取り消せません。
+      </p>
+      <div class="modal-msg" id="delete-account-msg"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="danger-soft-btn" id="delete-account-confirm-btn">完全に削除する</button>
+        <button class="fc-nav-btn" id="delete-account-close-btn">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      deleteUser,
+      setPersistence,
+      browserLocalPersistence,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const WORDS = [
+      { id: 1, w: "あり(動詞)", m: "①存在する・ある・いる ②生きている・無事でいる ③その場に居合わせる ④時間が経過する ⑤栄えている・時めいている" },
+      { id: 2, w: "こと(名詞)", m: "①言葉 ②評判・うわさ ③和歌 ④儀式・行事 ⑤事件・特別なこと ⑥事柄・事情" },
+      { id: 3, w: "ひと(名詞)", m: "①一人前の人・大人 ②立派な人 ③人柄・身分 ④恋人" },
+      { id: 4, w: "いふ(動詞)", m: "①言い寄る・求婚する ②うわさする・評判になる ③朗詠する" },
+      { id: 5, w: "おもふ(動詞)", m: "①思う・予想する ②愛する・恋しく思う ③心配する・思い悩む" },
+      { id: 6, w: "みる(動詞)", m: "①見る・会う ②世話をする ③結婚する・夫婦になる" },
+      { id: 7, w: "こころあり(連語)", m: "①思慮分別がある・物の道理がわかる ②思いやりがある・誠意がある ③情趣を解する・風情がわかる" },
+      { id: 8, w: "いと(副詞)", m: "①たいそう・とても・実に・まことに ②たいして・それほど" },
+      { id: 9, w: "かく(副詞)", m: "こう・このように" },
+      { id: 10, w: "なる [馴・慣る/襲る](動詞)", m: "①慣れる・習慣になる・なれ親しむ ②糊気が取れてしなやかになる" },
+      { id: 11, w: "よ [世/代・世](名詞)", m: "①一生・生涯・運命 ②前世・現世・来世 ③世の中・世間・俗世間 ④男女の仲・夫婦仲 ⑤天皇の在位期間" },
+      { id: 12, w: "ほど(名詞)", m: "①時・頃・間 ②あたり ③身分 ④年齢" },
+      { id: 13, w: "しる [知/領・知](動詞)", m: "①理解する・わかる・気づく ②治める・領有する ③判断ができなくなる・ぼける" },
+      { id: 14, w: "きこゆ(動詞)", m: "①耳に入る・聞こえる ②うわさされる・評判である ③理解できる・意味がわかる" },
+      { id: 15, w: "みゆ(動詞)", m: "①見える ②見られる ③見せる・現す ④思われる・感じられる ⑤結婚する" },
+      { id: 16, w: "いづ(動詞)", m: "①出る・離れる ②口に出して言う ③［補］〜出す・〜始める" },
+      { id: 17, w: "とき(名詞)", m: "①勢いが盛んな時・栄えている時 ②ある天皇の在位の間・治世" },
+      { id: 18, w: "いま(名詞/副詞)", m: "①今 ②ただ今・すぐに ③臨終" },
+      { id: 19, w: "やう(名詞)", m: "①様式・様子 ②理由・事情 ③手段・方法 ④〜ということ・〜ということには" },
+      { id: 20, w: "ところ(名詞/接尾語)", m: "①場所・土地・点・箇所 ②〜方" },
+      { id: 21, w: "あはれなり(形容動詞)", m: "①しみじみとした情趣がある・感慨深い ②かわいい・いとしい ③気の毒だ・かわいそうだ" },
+      { id: 22, w: "さ(副詞)", m: "そう・そのように" },
+      { id: 22, w: "さしも(副詞)", m: "①あんなに・あれほど ②それほど・たいして" },
+      { id: 22, w: "さて(副詞/接続詞)", m: "①［副詞］そういう状態で・そのままで ②［接続詞］そうして・ところで" },
+      { id: 23, w: "いかなり(形容動詞)", m: "①どのように・どんなふうに ②なぜ・どうして ③どんなにか・さぞかし" },
+      { id: 24, w: "おぼゆ(動詞)", m: "①思われる・感じられる ②思い出される ③似る" },
+      { id: 25, w: "うち(名詞)", m: "①心の中 ②内裏・宮中 ③帝・天皇" },
+      { id: 26, w: "いみじ(形容詞)", m: "①たいそう・非常に ②よい・すばらしい ③ひどい・恐ろしい" },
+      { id: 27, w: "つく(動詞)", m: "①［四段］従う・ついていく ②［下二段］従わせる・尾行させる ③［下二段］上の句または下の句をつける" },
+      { id: 28, w: "かかり(形容動詞)", m: "このようである" },
+      { id: 29, w: "のち(名詞)", m: "①死後・来世 ②子孫" },
+      { id: 30, w: "なほ(副詞)", m: "①やはり・何と言っても ②さらに・いっそう" },
+      { id: 31, w: "もと(名詞)", m: "①根本・基本 ②あたり・居所 ③はじめ・昔・以前 ④上の句" },
+      { id: 32, w: "さま(名詞)", m: "①有様・様子・姿 ②様式・体裁 ③事情・わけ ④元服する・出家する" },
+      { id: 33, w: "よし(形容詞)", m: "優れている" },
+      { id: 34, w: "うへ(名詞)", m: "①天皇 ②宮中・清涼殿・殿上の間 ③高貴な人の夫人・奥様" },
+      { id: 35, w: "をとこ(名詞)", m: "①夫・恋人 ②出家していない男性・俗人 ③下男" },
+      { id: 36, w: "とふ(動詞)", m: "①尋ねる・安否を問う ②訪問する・見舞う ③弔う" },
+      { id: 37, w: "ここち(名詞)", m: "①気持ち・気分 ②考え・心構え ③様子・感じ ④気分が悪いこと・病気" },
+      { id: 38, w: "けしき(名詞)", m: "①様子・景色 ②様子・表情・態度 ③考え・意向 ④機嫌 ⑤兆候" },
+      { id: 39, w: "いかで(副詞)", m: "①［疑問］どうして・どのようにして ②［反語］どうして〜か、いや〜ない ③［願望］どうにかして・何とかして" },
+      { id: 40, w: "おほす(動詞)", m: "命じる・言いつける" },
+      { id: 41, w: "なす(動詞)", m: "①する ②［補］意識して〜する・ことさら〜する" },
+      { id: 42, w: "いかが(副詞)", m: "①［疑問］どのように ②［反語］どうして〜か、いや〜ない" },
+      { id: 42, w: "いかがはせむ(連語)", m: "①［疑問］どうしようか ②［反語］どうしようか、いや、どうしようもない" },
+      { id: 43, w: "うし(形容詞)", m: "①つらい・情けない ②いやだ・不愉快だ" },
+      { id: 43, w: "こころうし(形容詞)", m: "①つらい・情けない ②いやだ・不愉快だ" },
+      { id: 44, w: "よる [寄/拠・因](動詞)", m: "①近寄る・集まる・もたれかかる ②基づく・起因する" },
+      { id: 45, w: "さる(連体詞)", m: "①そのような・そんな ②しかるべき・立派な" },
+      { id: 46, w: "みや(名詞)", m: "①神社 ②御所・皇族のお住まい ③皇族につける敬称" },
+      { id: 47, w: "ふみ(名詞)", m: "①書物・文書 ②手紙 ③漢詩・漢文 ④学問・漢学" },
+      { id: 48, w: "わたる(動詞)", m: "①行く・来る・移動する ②ある・いる ③一面に〜する ④ずっと〜し続ける" },
+      { id: 49, w: "あふ(動詞)", m: "結ばれる・結婚する" },
+      { id: 50, w: "あやし [怪](形容詞)", m: "①不思議だ・変だ ②身分が低い・卑しい ③みすぼらしい・粗末だ" },
+      { id: 51, w: "かなし [愛/恋・哀](形容詞)", m: "①かわいい・いとしい ②かわいそうだ・切ない" },
+      { id: 52, w: "ことば(名詞)", m: "①口頭の言葉 ②言葉での表現 ③和歌や絵巻につけた文章" },
+      { id: 53, w: "かみ(名詞)", m: "①上の方・高いところ・高い位置 ②身分の高い人" },
+      { id: 54, w: "きみ(名詞)", m: "①君主・天皇 ②主人・主君 ③お方 ④あなた" },
+      { id: 55, w: "よし(名詞)", m: "①理由・わけ ②方法・手段 ③由緒・縁 ④風情" },
+      { id: 56, w: "やがて(副詞)", m: "①すぐに ②そのまま" },
+      { id: 57, w: "ゐる [居/率](動詞)", m: "①すわる・腰を下ろす ②いる・とどまる・住む ③引き連れる・伴う ④持って行く・携える" },
+      { id: 58, w: "をかし(形容詞)", m: "①趣がある・風情がある ②かわいい・美しい ③優れている" },
+      { id: 59, w: "て(名詞)", m: "①手段・方法 ②筆跡・文字・書風 ③傷" },
+      { id: 60, w: "あし(形容詞)", m: "①悪い ②不快だ・憎い ③下手だ ④卑しい・みすぼらしい" },
+      { id: 61, w: "ものす(動詞)", m: "○○する" },
+      { id: 62, w: "ゆゑ(名詞)", m: "①理由・原因 ②風情・趣 ③由緒・家柄" },
+      { id: 63, w: "あかず(連語)", m: "①満足しない・もの足りない ②心残りだ・名残惜しい" },
+      { id: 64, w: "あさまし(形容詞)", m: "①驚きあきれるほどだ・意外だ ②驚くほどすばらしい ③あまりにひどい ④甚だしく・非常に" },
+      { id: 65, w: "うす(動詞)", m: "①消える・なくなる ②死ぬ・亡くなる" },
+      { id: 66, w: "う(動詞)", m: "①手に入れる ②妻にする" },
+      { id: 67, w: "ままに(連語)", m: "①〜にまかせて・〜の通りに ②〜につれて ③〜と同時に・〜やいなや ④〜ので" },
+      { id: 68, w: "おもしろし(形容詞)", m: "①趣深い・風流だ ②楽しい・愉快だ" },
+      { id: 69, w: "こころざし(名詞)", m: "①本意・意向 ②愛情・誠意 ③贈り物" },
+      { id: 70, w: "さらに(副詞)", m: "①ますます・改めて ②少しも・まったく・決して" },
+      { id: 71, w: "ふ(動詞)", m: "①経つ・時が過ぎる ②通り過ぎる・通過する" },
+      { id: 72, w: "あかす(動詞)", m: "①夜を明かす・眠らずに朝まで過ごす ②明らかにする・打ち明ける" },
+      { id: 73, w: "なにおふ(連語)", m: "①名としてもつ ②有名である" },
+      { id: 74, w: "れい(名詞)", m: "①先例・故事・手本 ②いつも・普段 ③いつものように" },
+      { id: 75, w: "おとど(名詞)", m: "①お屋敷・御殿 ②殿" },
+      { id: 76, w: "しのぶ [忍/偲](動詞)", m: "①我慢する・耐える ②人目を避ける ③恋い慕う" },
+      { id: 77, w: "まさる(動詞)", m: "①増える・多くなる ②優れている" },
+      { id: 78, w: "ことわり(名詞)", m: "道理・筋道・当然であること" },
+      { id: 79, w: "あまた(副詞)", m: "たくさん・数多く" },
+      { id: 80, w: "との(名詞)", m: "①お屋敷・御殿 ②殿" },
+      { id: 81, w: "としごろ(名詞)", m: "長年・数年来・ここ数年" },
+      { id: 82, w: "はかなし(形容詞)", m: "①頼りにならない・あっけない ②とりとめもない・つまらない・ちょっとした ③死ぬ・亡くなる" },
+      { id: 83, w: "げに(副詞)", m: "①なるほどその通り・いかにも ②本当に・実に" },
+      { id: 84, w: "まかる(動詞)", m: "①下る・下向する ②死ぬ" },
+      { id: 85, w: "みづから(代名詞/副詞)", m: "自分から・自分自身で" },
+      { id: 86, w: "おどろく(動詞)", m: "①はっと気づく ②目を覚ます" },
+      { id: 87, w: "やうやう(副詞)", m: "次第に・だんだん" },
+      { id: 88, w: "かぎりなし(形容詞)", m: "①限りない・果てしない ②この上ない・甚だしい" },
+      { id: 89, w: "すむ(動詞)", m: "妻のもとに通う・夫婦として暮らす" },
+      { id: 90, w: "めでたし(形容詞)", m: "すばらしい・立派だ" },
+      { id: 91, w: "されば(接続詞)", m: "だから・それゆえ" },
+      { id: 92, w: "ね(名詞)", m: "泣き声・鳴き声・音色" },
+      { id: 93, w: "いとど(副詞)", m: "いっそう・ますます" },
+      { id: 94, w: "さらば(接続詞)", m: "そうであるならば・それならば" },
+      { id: 95, w: "たのむ(動詞)", m: "①［四段］頼りにする・あてにする・期待する ②［下二段］頼りに思わせる・あてにさせる・期待させる" },
+      { id: 96, w: "やる(動詞)", m: "①行かせる・遣わす ②送る・届ける ③慰める・晴らす" },
+      { id: 97, w: "かたち(名詞)", m: "①物の形・姿・様子 ②顔立ち・容貌" },
+      { id: 98, w: "いたし [甚/痛](形容詞)", m: "①甚だしい・非常に ②すばらしい・立派だ ③痛い・苦痛である ④つらい・心苦しい" },
+      { id: 99, w: "ことに(副詞)", m: "とくに・とりわけ" },
+      { id: 100, w: "わらは(名詞)", m: "①元服前の子ども ②身分の低い召し使い" },
+      { id: 101, w: "かれ(代名詞)", m: "あれ・あの人" },
+      { id: 102, w: "おのづから(副詞)", m: "①自然と・ひとりで ②たまたま・偶然に ③万一・もしも" },
+      { id: 103, w: "さき(名詞)", m: "貴人が通行する時の、行列の先端の先追い・先払い" },
+      { id: 104, w: "ひさし(形容詞)", m: "長い・長い時間が経っている" },
+      { id: 105, w: "かよふ(動詞)", m: "①男が女のもとへ行く・通う ②共通している・似通う" },
+      { id: 106, w: "ものがたり(名詞)", m: "おしゃべり・世間話" },
+      { id: 107, w: "いそぎ(名詞)", m: "①急ぐこと・急用 ②準備・用意・支度" },
+      { id: 108, w: "おこなふ(動詞)", m: "①仏道修行する・勤行する ②実行する・執り行う・治める" },
+      { id: 109, w: "ちぎり(名詞)", m: "①約束ごと ②前世からの因縁・宿命 ③逢瀬" },
+      { id: 110, w: "ながむ [眺/詠](動詞)", m: "①ぼんやりと物思いにふける ②遠くを見渡す ③口ずさむ" },
+      { id: 111, w: "かげ(名詞)", m: "①光 ②姿・形 ③面影" },
+      { id: 112, w: "こころう(動詞)", m: "①理解する・わかる・納得する ②用心する" },
+      { id: 113, w: "おくる(動詞)", m: "①先立たれる・死に遅れる ②劣る・もの足りない" },
+      { id: 114, w: "かしこし [畏・恐/賢](形容詞)", m: "①恐ろしい ②恐れ多い ③優れている ④甚だしい" },
+      { id: 115, w: "たがふ(動詞)", m: "①違う・食い違う ②背く・従わない" },
+      { id: 116, w: "とし [疾/鋭・利/敏](形容詞)", m: "①早い・速い ②鋭敏だ・鋭利だ ③すばやい" },
+      { id: 117, w: "くちをし(形容詞)", m: "①残念だ・情けない ②つまらない・もの足りない" },
+      { id: 118, w: "おと(名詞)", m: "①うわさ・評判 ②訪れ・便り" },
+      { id: 119, w: "たより(名詞)", m: "①頼みとなるもの ②つて・縁故 ③機会・ついで ④配置・具合" },
+      { id: 120, w: "ゐん(名詞)", m: "①貴人の邸宅、上皇・法皇・女院などの御所 ②上皇・法皇・女院などの敬称" },
+      { id: 121, w: "ありがたし(形容詞)", m: "①生きるのが難しい ②めったにない ③この上なくすばらしい" },
+      { id: 122, w: "なかなか(副詞)", m: "①中途半端に・なまじっか ②かえって・むしろ" },
+      { id: 123, w: "ならふ [慣・馴/習](動詞)", m: "①慣れる・習慣となる・親しむ ②学習する・学ぶ" },
+      { id: 124, w: "かなふ(動詞)", m: "①合致する ②望みが現実になる・願い通りになる ③匹敵する・対抗する" },
+      { id: 125, w: "ゆゆし(形容詞)", m: "①恐れ多い ②不吉だ ③すばらしい ④甚だしい" },
+      { id: 126, w: "あるじ [主・主人](名詞)", m: "①主人・主 ②もてなし・ごちそう" },
+      { id: 127, w: "あそび(名詞)", m: "①管弦の遊び・管弦の催し ②行楽・狩り・船遊び" },
+      { id: 128, w: "かくる(動詞)", m: "亡くなる" },
+      { id: 129, w: "おろかなり [疎](形容動詞)", m: "①おろそかだ・いいかげんだ・不十分だ ②ばかだ ③言い尽くせないほどだ・言うまでもない" },
+      { id: 130, w: "などか(副詞)", m: "①［疑問］どうして ②［反語］どうして〜か、いや〜ない" },
+      { id: 131, w: "やすし [安/易](形容詞)", m: "①心穏やかだ・心安らかだ ②容易だ・簡単だ" },
+      { id: 132, w: "おほかた(副詞)", m: "①一般に・全体として ②少しも・まったく・決して" },
+      { id: 133, w: "つれなし(形容詞)", m: "①平然としている・さりげない ②薄情だ・冷淡だ" },
+      { id: 134, w: "さすがに(副詞)", m: "そうは言うもののやはり" },
+      { id: 135, w: "しるし(名詞)", m: "①前兆・きざし ②効き目・効果 ③霊験・ご利益・効験" },
+      { id: 136, w: "した(名詞)", m: "心の中" },
+      { id: 137, w: "な〜そ(連語)", m: "〜してくれるな・〜しないでくれ・〜するな" },
+      { id: 138, w: "ひごろ(名詞)", m: "数日の間・ここ数日" },
+      { id: 139, w: "めづらし(形容詞)", m: "①すばらしい・好ましい ②目新しい・新鮮だ ③めったにない・珍しい" },
+      { id: 140, w: "すなはち(副詞)", m: "すぐに" },
+      { id: 141, w: "やど(名詞)", m: "家・住まい・自宅" },
+      { id: 142, w: "やむごとなし(形容詞)", m: "①そのまま放っておけない ②並々でない・格別だ ③身分が高い・高貴だ" },
+      { id: 143, w: "いとほし(形容詞)", m: "①気の毒だ・かわいそうだ ②かわいい・いじらしい" },
+      { id: 144, w: "されど(接続詞)", m: "しかし・けれども" },
+      { id: 145, w: "ふす(動詞)", m: "①横になる・寝る ②うつ伏せになる・ひれ伏す" },
+      { id: 146, w: "いづく(代名詞)", m: "どこ・どちら" },
+      { id: 147, w: "かたみに(副詞)", m: "お互いに" },
+      { id: 148, w: "いぬ(動詞)", m: "行ってしまう・立ち去る" },
+      { id: 149, w: "つらし(形容詞)", m: "①薄情だ・冷淡だ ②苦痛だ・恨めしい" },
+      { id: 150, w: "にほふ(動詞)", m: "①色美しく映える・美しい色に照り輝く ②香る・匂う" },
+      { id: 151, w: "かひなし(形容詞)", m: "①効き目がない・無駄である ②取るに足りない" },
+      { id: 152, w: "うつくし(形容詞)", m: "①いとしい ②かわいい・愛らしい ③きれいだ ④立派だ" },
+      { id: 153, w: "かたし(形容詞)", m: "①難しい ②めったにない・稀である" },
+      { id: 154, w: "ぐす(動詞)", m: "①［自動詞］つき従う ②［他動詞］連れて行く・伴う" },
+      { id: 155, w: "うしなふ(動詞)", m: "①なくす ②殺す" },
+      { id: 156, w: "いたづらなり(形容動詞)", m: "①無駄だ・役に立たない ②ひまだ・何もすることがない・何もしない" },
+      { id: 157, w: "はづかし(形容詞)", m: "①恥ずかしい・気が引ける ②立派だ・優れている" },
+      { id: 158, w: "むげなり(形容動詞)", m: "①最低だ・ひどい ②甚だしく・むやみに" },
+      { id: 159, w: "こころぐるし(形容詞)", m: "①苦痛だ・つらい ②気の毒だ・いたわしい" },
+      { id: 160, w: "ひま(名詞)", m: "①すき間 ②絶え間 ③心の隔たり・不和" },
+      { id: 161, w: "あはす(動詞)", m: "①結婚させる ②比べる・対比させる ③夢合わせをする・夢の吉凶を判断する" },
+      { id: 162, w: "ありく(動詞)", m: "①動きまわる・あちこち移動する ②［補］〜してまわる・ほうぼうで〜する" },
+      { id: 163, w: "いとま(名詞)", m: "①ひま・余裕 ②休暇・お暇・辞職 ③別れ・別れの挨拶" },
+      { id: 164, w: "かしこ(代名詞)", m: "あちら・あそこ" },
+      { id: 165, w: "よろし(形容詞)", m: "①まずまずだ・悪くない ②ふさわしい・適切だ ③平凡だ・並一通りだ" },
+      { id: 166, w: "はつ(動詞)", m: "①終わる・尽きる・消える ②死ぬ・亡くなる ③［補］〜し終わる・すっかり〜する" },
+      { id: 167, w: "とらす(動詞)", m: "与える・やる" },
+      { id: 168, w: "ほいなし(形容詞)", m: "不本意だ・残念だ・期待はずれだ" },
+      { id: 169, w: "やさし(形容詞)", m: "①肩身が狭い・恥ずかしい ②上品だ・優美だ ③感心だ・けなげだ・殊勝だ" },
+      { id: 170, w: "かたらふ(動詞)", m: "①繰り返し話す・話を交わす ②親しく語り合う・親しくつき合う ③男女が関係をもつ" },
+      { id: 171, w: "おもひやる(動詞)", m: "①遠くのことをはるかに思う・思いを馳せる ②慰める・晴らす ③気遣う" },
+      { id: 172, w: "とかく(副詞)", m: "あれこれと" },
+      { id: 173, w: "さるべき(連語)", m: "①適当な・ふさわしい・しかるべき ②そうなるはずの・そうなる運命の ③立派な・相当の" },
+      { id: 174, w: "あした(名詞)", m: "①朝 ②翌朝" },
+      { id: 175, w: "いつしか(副詞)", m: "①早く ②いつの間にか" },
+      { id: 176, w: "しか(副詞)", m: "そう・その通り・そのように" },
+      { id: 177, w: "まうけ(名詞)", m: "①準備・用意・支度 ②ごちそう・食事のもてなし" },
+      { id: 178, w: "めづ(動詞)", m: "①心が引かれる・感動する ②ほめる・かわいがる" },
+      { id: 179, w: "よに(副詞)", m: "①実に・非常に ②少しも・まったく・決して" },
+      { id: 180, w: "わりなし(形容詞)", m: "①道理に合わない・分別がない ②つらい・苦しい ③どうしようもない ④格別だ・甚だしい" },
+      { id: 181, w: "かしこまる(動詞)", m: "①恐れ敬う ②謝罪する ③謹慎する" },
+      { id: 182, w: "こころばへ(名詞)", m: "①心の様子・性質・性格 ②心遣い・気配り ③風情" },
+      { id: 183, w: "なつかし(形容詞)", m: "心が引かれる・親しみやすい" },
+      { id: 184, w: "ねんごろなり(形容動詞)", m: "①手厚い・丁寧だ・入念だ ②親密だ・親しい" },
+      { id: 185, w: "よも(副詞)", m: "まさか・よもや" },
+      { id: 186, w: "わびし(形容詞)", m: "①がっかりだ・つまらない ②つらい・苦しい ③寂しい・心細い ④みすぼらしい・貧しい" },
+      { id: 187, w: "うつつ(名詞)", m: "①現実 ②正気" },
+      { id: 188, w: "まもる(動詞)", m: "目を離さずに見る・じっと見つめる" },
+      { id: 189, w: "ついで(名詞)", m: "①順序・順番 ②機会・時・折" },
+      { id: 190, w: "むつかし(形容詞)", m: "①うっとうしい・不快である ②煩わしい・面倒だ ③気味が悪い" },
+      { id: 191, w: "かたじけなし(形容詞)", m: "①もったいない・恐れ多い ②ありがたい" },
+      { id: 192, w: "かへりごと(名詞)", m: "返事・返歌" },
+      { id: 193, w: "ここら(副詞)", m: "①たくさん・数多く ②たいそう・非常に" },
+      { id: 194, w: "ねんず(動詞)", m: "①祈る・祈願する ②我慢する" },
+      { id: 195, w: "ひがごと(名詞)", m: "①間違い・誤り ②道理にはずれたこと・悪事" },
+      { id: 196, w: "いふかひなし(形容詞)", m: "①言ってもしかたがない・どうしようもない ②取るに足りない・つまらない" },
+      { id: 197, w: "こころもとなし(形容詞)", m: "①待ち遠しい・じれったい ②頼りない・気がかりだ" },
+      { id: 198, w: "そむく(動詞)", m: "①背を向ける ②逆らう・従わない" },
+      { id: 199, w: "つつむ(動詞)", m: "①隠す ②気兼ねする・遠慮する" },
+      { id: 200, w: "さるは(接続詞)", m: "①それというのも ②しかしながら・そうではあるが" },
+      { id: 201, w: "ありし(連体詞・連語)", m: "かつての・昔の・生前の" },
+      { id: 202, w: "いやし(形容詞)", m: "①身分が低い ②みすぼらしい・下品だ" },
+      { id: 203, w: "つれづれなり(形容動詞)", m: "することがなく退屈だ・所在ない" },
+      { id: 204, w: "とが(名詞)", m: "①欠点・過失 ②罪・犯罪" },
+      { id: 205, w: "いほり(名詞)", m: "粗末な家・草庵" },
+      { id: 206, w: "おほやけ(名詞)", m: "①朝廷・天皇 ②公的なこと" },
+      { id: 207, w: "かばかり(副詞)", m: "①これほど・この程度 ②これだけ" },
+      { id: 208, w: "せちなり(形容動詞)", m: "①痛切だ・重大だ ②しきりに・ひたすら・ひどく" },
+      { id: 209, w: "ためし(名詞)", m: "①例・前例 ②手本・模範" },
+      { id: 210, w: "つとめて(名詞)", m: "①早朝 ②翌朝" },
+      { id: 211, w: "ののしる(動詞)", m: "①大声で言い騒ぐ ②評判である・うわさされる ③勢力が盛んである" },
+      { id: 212, w: "なべて(副詞)", m: "①一面に・全体に ②一般に・総じて・普通" },
+      { id: 213, w: "つゆ(副詞)", m: "少しも・まったく・決して" },
+      { id: 214, w: "もてなす(動詞)", m: "①執り行う・処置する ②応対する・世話をする・ごちそうする" },
+      { id: 215, w: "ゆかし(形容詞)", m: "①見たい・聞きたい・知りたい ②心が引かれる・慕わしい" },
+      { id: 216, w: "あながちなり(形容動詞)", m: "①強引だ・無理やりだ ②ひたむきだ・いちずだ" },
+      { id: 217, w: "おぼつかなし(形容詞)", m: "①はっきりしない ②不安だ・気がかりだ ③待ち遠しい" },
+      { id: 218, w: "きよげなり(形容動詞)", m: "①整ってきれいだ・見た感じがよい ②すっきりとして美しい・こざっぱりとしてきれいだ" },
+      { id: 219, w: "こころやすし(形容詞)", m: "①安心だ・心配がない ②親しい・遠慮がない ③たやすい・容易である" },
+      { id: 220, w: "はかばかし(形容詞)", m: "①はっきりしている ②しっかりしている・頼もしい" },
+      { id: 221, w: "いらふ(動詞)", m: "答える・返事をする" },
+      { id: 222, w: "まどふ(動詞)", m: "①迷う・途方に暮れる ②思い悩む・心乱れる ③あわてる・うろたえる" },
+      { id: 223, w: "なやむ(動詞)", m: "病気になる" },
+      { id: 224, w: "おこたる(動詞)", m: "①怠ける・休む ②病気がよくなる・快方に向かう" },
+      { id: 225, w: "きは(名詞)", m: "①時・場合 ②程度 ③家柄・身分" },
+      { id: 226, w: "こころにくし(形容詞)", m: "奥ゆかしい・心が引かれる" },
+      { id: 227, w: "しるし(形容詞)", m: "①はっきりしている ②予想通りだ・その通りだ" },
+      { id: 228, w: "たふ(動詞)", m: "①我慢する・耐える ②能力がある・優れる" },
+      { id: 229, w: "はらから(名詞)", m: "兄弟姉妹" },
+      { id: 230, w: "もろともに(副詞)", m: "一緒に・そろって" },
+      { id: 231, w: "よしなし(形容詞)", m: "①理由がない ②方法がない ③つまらない・取るに足りない" },
+      { id: 232, w: "あいぎやう(名詞)", m: "愛らしさ・魅力" },
+      { id: 233, w: "おこす(動詞)", m: "送ってくる・寄こす" },
+      { id: 234, w: "くもゐ(名詞)", m: "①大空・雲 ②遠く離れたところ ③宮中" },
+      { id: 235, w: "こまやかなり(形容動詞)", m: "①細かだ・こまごましている ②心がこもっている・親切だ ③色が濃い" },
+      { id: 236, w: "こよなし(形容詞)", m: "①段違いだ・この上もない ②格段に優れている ③格段に劣っている" },
+      { id: 237, w: "ざえ(名詞)", m: "①学問・学才・漢学の知識 ②才能・技能" },
+      { id: 238, w: "すずろなり(形容動詞)", m: "①何ということもない・あてもない ②思いがけない ③むやみに" },
+      { id: 239, w: "せうそこ(名詞)", m: "①便り・手紙 ②来意を告げること・取次ぎを頼むこと" },
+      { id: 240, w: "つつまし(形容詞)", m: "気が引ける・恥ずかしい" },
+      { id: 241, w: "おはす(動詞・尊敬)", m: "①［本］いらっしゃる・おいでになる ②［補］〜ていらっしゃる" },
+      { id: 242, w: "おはします(動詞・尊敬)", m: "①［本］いらっしゃる・おいでになる ②［補］〜ていらっしゃる" },
+      { id: 243, w: "います(動詞・尊敬)", m: "①［本］いらっしゃる・おいでになる ②［補］〜ていらっしゃる" },
+      { id: 244, w: "おほす(動詞・尊敬)", m: "［本］おっしゃる" },
+      { id: 245, w: "のたまふ(動詞・尊敬)", m: "［本］おっしゃる" },
+      { id: 246, w: "のたまはす(動詞・尊敬)", m: "［本］おっしゃる" },
+      { id: 247, w: "おぼす(動詞・尊敬)", m: "［本］お思いになる" },
+      { id: 248, w: "おぼしめす(動詞・尊敬)", m: "［本］お思いになる" },
+      { id: 249, w: "おもほす(動詞・尊敬)", m: "［本］お思いになる" },
+      { id: 250, w: "しろしめす(動詞・尊敬)", m: "①［本］ご存知である・知っていらっしゃる ②［本］お治めになる" },
+      { id: 251, w: "めす(動詞・尊敬)", m: "①［本］お呼びになる ②［本］お取り寄せになる ③［本］お召しになる ④［本］召し上がる・お飲みになる ⑤［本］お治めになる等" },
+      { id: 252, w: "きこしめす(動詞・尊敬)", m: "①［本］お聞きになる ②［本］召し上がる・お飲みになる ③［本］お治めになる" },
+      { id: 253, w: "たまはす(動詞・尊敬)", m: "①［本］お与えになる ②［補］お〜になる・〜なさる・〜ていらっしゃる" },
+      { id: 254, w: "つかはす(動詞・尊敬)", m: "①［尊・本］行かせなさる・派遣なさる ②［尊・本］お与えになる ③行かせる・派遣する ④与える" },
+      { id: 255, w: "たぶ(動詞・尊敬)", m: "［本］お与えになる" },
+      { id: 256, w: "ごらんず(動詞・尊敬)", m: "［本］ご覧になる" },
+      { id: 257, w: "あそばす(動詞・尊敬)", m: "①［本］演奏なさる ②［本］詠みなさる ③［本］○○なさる" },
+      { id: 258, w: "おほとのごもる(動詞・尊敬)", m: "［本］お休みになる" },
+      { id: 259, w: "まうす(動詞・謙譲)", m: "①［本］申し上げる ②［補］〜申し上げる" },
+      { id: 260, w: "きこゆ(動詞・謙譲)", m: "①［本］申し上げる ②［補］〜申し上げる" },
+      { id: 261, w: "きこえさす(動詞・謙譲)", m: "①［本］申し上げる ②［補］〜申し上げる" },
+      { id: 262, w: "そうす(動詞・謙譲)", m: "［本］申し上げる" },
+      { id: 263, w: "けいす(動詞・謙譲)", m: "［本］申し上げる" },
+      { id: 264, w: "たまはる(動詞・謙譲)", m: "［本］いただく" },
+      { id: 265, w: "うけたまはる(動詞・謙譲)", m: "①［本］いただく・お受けする ②［本］お聞きする・伺う" },
+      { id: 266, w: "つかうまつる(動詞・謙譲)", m: "①［本］お仕えする・伺候する ②［本］して差し上げる・し申し上げる ③［補］〜申し上げる" },
+      { id: 267, w: "まゐらす(動詞・謙譲)", m: "①［本］差し上げる ②［補］〜申し上げる" },
+      { id: 268, w: "まかる(動詞・謙譲)", m: "①［本］退出する・おいとまする ②［本］参上する" },
+      { id: 269, w: "まかづ(動詞・謙譲)", m: "［本］退出する・おいとまする" },
+      { id: 270, w: "まうづ(動詞・謙譲)", m: "①［本］参上する・お伺いする ②［本］参詣する・お参りする" },
+      { id: 271, w: "さぶらふ(動詞・謙譲/丁寧)", m: "①［謙・本］お仕えする・伺候する ②［丁・本］あります・います ③［丁・補］〜ます・〜です・〜ございます" },
+      { id: 272, w: "はべり(動詞・謙譲/丁寧)", m: "①［謙・本］お仕えする・伺候する ②［丁・本］あります・います ③［丁・補］〜ます・〜です・〜ございます" },
+      { id: 273, w: "まゐる(動詞・謙譲)", m: "①［本］参上する・お伺いする ②［本］参詣する・お参りする ③［本］入内する ④［本］差し上げる ⑤［補］して差し上げる" },
+      { id: 274, w: "たてまつる(動詞・謙譲/尊敬)", m: "①［謙・本］差し上げる ②［謙・補］〜申し上げる ③［尊・本］召し上がる・お飲みになる ④［尊・本］お召しになる ⑤［尊・本］お乗りになる" },
+      { id: 275, w: "たまふ(動詞・尊敬/謙譲)", m: "①［尊・本］お与えになる・くださる ②［尊・補］お〜になる・〜なさる・〜ていらっしゃる ③［謙・補］〜ます・〜させていただく" },
+      { id: 276, w: "ねたし(形容詞)", m: "しゃくにさわる・くやしい・残念だ" },
+      { id: 277, w: "わざと(副詞)", m: "①わざわざ ②特別に・とりわけ ③本格的な・本式の" },
+      { id: 278, w: "はしたなし(形容詞)", m: "①中途半端だ・不似合いだ ②決まりが悪い・体裁が悪い" },
+      { id: 279, w: "くまなし(形容詞)", m: "曇りや陰がない" },
+      { id: 280, w: "ことごとし(形容詞)", m: "仰々しい・おおげさだ" },
+      { id: 281, w: "しげし(形容詞)", m: "①茂っている ②多い・度重なる" },
+      { id: 282, w: "ふるさと(名詞)", m: "①旧都・むかし都のあった所 ②なじみの土地 ③実家・自宅" },
+      { id: 283, w: "なほざりなり(形容動詞)", m: "①いい加減だ・おろそかだ ②あっさりしている・ほどほどである" },
+      { id: 284, w: "はからふ(動詞)", m: "①相談する ②考慮する ③うまく処理する" },
+      { id: 285, w: "をりふし(名詞/副詞)", m: "①［名詞］その時々 ②［名詞］季節 ③［副詞］ちょうどその時" },
+      { id: 286, w: "にくし(形容詞)", m: "気に入らない・しゃくにさわる" },
+      { id: 287, w: "あてなり(形容動詞)", m: "①身分が高い・高貴だ ②優美だ・上品だ" },
+      { id: 288, w: "そらごと(名詞)", m: "作りごと・嘘" },
+      { id: 289, w: "よはひ(名詞)", m: "①年齢・年 ②寿命" },
+      { id: 290, w: "とぶらふ [訪/弔](動詞)", m: "①訪問する・訪ねる ②見舞う・安否を尋ねる ③死を悼む・供養する" },
+      { id: 291, w: "あつし(形容詞)", m: "病気がちだ・病気が重い・危篤の状態だ" },
+      { id: 292, w: "あだなり(形容動詞)", m: "①不誠実だ・浮気だ ②はかない・むなしい・無益だ" },
+      { id: 293, w: "いうなり(形容動詞)", m: "①優美だ・上品だ ②優れている" },
+      { id: 294, w: "いへばさらなり(連語)", m: "言うまでもない・もちろんである" },
+      { id: 295, w: "うしろめたし(形容詞)", m: "気がかりだ・心配だ・不安だ" },
+      { id: 296, w: "えんなり(形容動詞)", m: "①優美だ ②なまめかしい" },
+      { id: 297, w: "かきくらす(動詞)", m: "①空を暗くする ②心を暗くする・悲しみにくれる" },
+      { id: 298, w: "かしづく(動詞)", m: "大切に育てる・世話をする" },
+      { id: 299, w: "かたはらいたし(形容詞)", m: "①気の毒だ・心苦しい ②みっともない・見苦しい ③決まりが悪い・気恥ずかしい" },
+      { id: 300, w: "さはる(動詞)", m: "差し支える・邪魔になる" },
+      { id: 301, w: "さながら(副詞)", m: "①そのまま・もとのまま ②すべて" },
+      { id: 302, w: "さらぬ(連語)", m: "①そうでない・その他の ②たいしたことでない" },
+      { id: 303, w: "すくせ(名詞)", m: "①前世 ②前世からの因縁・宿縁" },
+      { id: 304, w: "なのめなり(形容動詞)", m: "①いい加減だ ②並一通りだ・普通だ ③並々でない・格別だ" },
+      { id: 305, w: "なんず(動詞)", m: "非難する・とがめる" },
+      { id: 306, w: "まめやかなり(形容動詞)", m: "①誠実だ・まじめだ ②実用的だ" },
+      { id: 307, w: "やをら(副詞)", m: "そっと・静かに" },
+      { id: 308, w: "よもすがら(副詞)", m: "一晩中・夜通し" },
+      { id: 309, w: "わぶ(動詞)", m: "①つらいと思う・心細く感じる・困る ②落ちぶれる ③［補］〜しかねる・〜ことができない" },
+      { id: 310, w: "をこがまし(形容詞)", m: "愚かに見える・ばからしい・みっともない" },
+      { id: 311, w: "あいなし(形容詞)", m: "①気に入らない・おもしろくない ②わけもなく・むやみに" },
+      { id: 312, w: "あたらし(形容詞)", m: "惜しい・もったいない" },
+      { id: 313, w: "あぢきなし(形容詞)", m: "①道理にはずれている・どうしようもない ②無益だ・つまらない" },
+      { id: 314, w: "いたはる(動詞)", m: "①病気で苦しむ・病気にかかる ②大切に世話をする" },
+      { id: 315, w: "おとなし(形容詞)", m: "①大人びている ②思慮分別がある" },
+      { id: 316, w: "かたへ(名詞)", m: "①片方・半分・一部 ②傍ら・傍らの人・仲間" },
+      { id: 317, w: "こころなし(形容詞)", m: "①分別がない・配慮に欠ける ②思いやりがない・無情だ ③情趣を解さない・風流心がない" },
+      { id: 318, w: "さうぞく(名詞)", m: "①衣服・衣装 ②準備・支度" },
+      { id: 319, w: "しな(名詞)", m: "①身分・家柄 ②品格・人柄" },
+      { id: 320, w: "たぐひなし(形容詞)", m: "並ぶものがない・非常に優れている" },
+      { id: 321, w: "めやすし(形容詞)", m: "見た感じがよい・見苦しくない" },
+      { id: 322, w: "いぶせし(形容詞)", m: "①気が晴れない・うっとうしい ②気がかりだ・不審だ" },
+      { id: 323, w: "うるはし(形容詞)", m: "①美しい ②きちんとしている・端正だ ③親しい" },
+      { id: 324, w: "おどろおどろし(形容詞)", m: "①仰々しい・おおげさだ ②気味が悪い・不気味だ" },
+      { id: 325, w: "すさぶ(動詞)", m: "①気の向くままにする・興じる ②［補］興にまかせて〜・盛んに〜" },
+      { id: 326, w: "おぼえ(名詞)", m: "①評判 ②信望・寵愛" },
+      { id: 327, w: "さがなし(形容詞)", m: "①意地悪だ・性格が悪い ②いたずらだ" },
+      { id: 328, w: "ためらふ(動詞)", m: "①心を静める・心を落ち着かせる ②迷ってぐずぐずする・躊躇する" },
+      { id: 329, w: "そばむ(動詞)", m: "①横を向く ②すねる・ひがむ" },
+      { id: 330, w: "をさをさ(副詞)", m: "ほとんど・めったに・なかなか" },
+      { id: 331, w: "びんなし(形容詞)", m: "不都合だ・具合が悪い" },
+      { id: 332, w: "うたて(副詞)", m: "①異様に・気味悪く ②いやに・不快に" },
+      { id: 333, w: "きよらなり(形容動詞)", m: "①上品で美しい・清らかで美しい ②華やかで美しい・華麗だ" },
+      { id: 334, w: "なまめかし(形容詞)", m: "優美である・上品である" },
+      { id: 335, w: "みそかなり(形容動詞)", m: "ひそかだ・こっそりと" },
+      { id: 336, w: "あからさまなり(形容動詞)", m: "ついちょっと・仮に" },
+      { id: 337, w: "やすらふ(動詞)", m: "①たたずむ・立ちどまる ②ためらう・躊躇する" },
+      { id: 338, w: "かずならず(連語)", m: "取るに足りない・物の数ではない" },
+      { id: 339, w: "まらうと(名詞)", m: "客" },
+      { id: 340, w: "さうざうし(形容詞)", m: "もの寂しい・もの足りない" },
+      { id: 341, w: "おぼろけなり(形容動詞)", m: "①普通だ・並一通りだ ②格別だ・並一通りでない" },
+      { id: 342, w: "さうなし [左右無し/双無し](形容詞)", m: "①ためらわない・無造作だ ②並ぶものがない・この上なくすばらしい" },
+      { id: 343, w: "すさまじ(形容詞)", m: "①興ざめだ・おもしろくない ②殺風景だ・荒涼としている" },
+      { id: 344, w: "とみなり(形容動詞)", m: "急である・突然である" },
+      { id: 345, w: "せむかたなし(連語)", m: "どうしようもない" },
+      { id: 346, w: "ただならず(連語)", m: "①普通でない ②妊娠している" },
+      { id: 347, w: "あやにくなり(形容動詞)", m: "①間が悪い・あいにく ②意地が悪い・厳しい" },
+      { id: 348, w: "らうたし(形容詞)", m: "かわいらしい・いとしい" },
+      { id: 349, w: "いざたまへ(連語)", m: "さあ、いらっしゃい" },
+      { id: 350, w: "あらぬ(連語)", m: "①他の・別の ②意外な・思いがけない ③不適当な・でたらめな" },
+      { id: 351, w: "あらはなり(形容動詞)", m: "丸見えだ・露骨だ" },
+      { id: 352, w: "あらまほし(連語/形容詞)", m: "①［連語］ありたい・あってほしい ②［形容詞］理想的だ・望ましい" },
+      { id: 353, w: "いはむかたなし(連語)", m: "言いようもない・どうしようもない" },
+      { id: 354, w: "いはけなし(形容詞)", m: "幼い・あどけない" },
+      { id: 355, w: "うつろふ(動詞)", m: "①変わる・色あせる ②移る・心変わりする" },
+      { id: 356, w: "おきつ(動詞)", m: "①あらかじめ決める・計画する ②指図する" },
+      { id: 357, w: "おほけなし(形容詞)", m: "身の程知らずだ・身分不相応だ" },
+      { id: 358, w: "かづく(動詞)", m: "①［四段］頭からかぶる・ほうびとしていただく ②［下二段］頭からかぶせる・ほうびとして与える" },
+      { id: 359, w: "かまへて(副詞)", m: "①必ず・何とかして ②決して" },
+      { id: 360, w: "ずちなし(形容詞)", m: "方法がない・どうしようもない" },
+      { id: 361, w: "ところせし(形容詞)", m: "①場所が狭い・手狭である ②窮屈だ・気詰まりだ ③おおげさだ・仰々しい" },
+      { id: 362, w: "むくつけし(形容詞)", m: "①気味が悪い・恐ろしい ②むさくるしい・無風流だ" },
+      { id: 363, w: "あへず(連語)", m: "①耐えられない ②［補］〜できない・〜しきれない" },
+      { id: 364, w: "あらまし(名詞)", m: "計画・予定" },
+      { id: 365, w: "うしろやすし(形容詞)", m: "安心だ・先々心配がない" },
+      { id: 366, w: "かこつ(動詞)", m: "①かこつける・口実にする ②不平を言う・嘆く" },
+      { id: 367, w: "したたむ(動詞)", m: "①処理する・整える ②用意する・準備する" },
+      { id: 368, w: "こちたし(形容詞)", m: "①うるさい・わずらわしい ②非常に多い・おおげさだ・仰々しい" },
+      { id: 369, w: "めざまし(形容詞)", m: "①心外だ・気にくわない ②意外にすばらしい" },
+      { id: 370, w: "まねぶ(動詞)", m: "①まねる・まねして言う ②そのまま伝える" },
+      { id: 371, w: "あきらむ(動詞)", m: "明らかにする・はっきりさせる" },
+      { id: 372, w: "ありつる(連体詞・連語)", m: "先ほどの・さっきの" },
+      { id: 373, w: "えもいはず(連語)", m: "何とも言いようがない" },
+      { id: 374, w: "かちより(連語)", m: "歩いて・徒歩で" },
+      { id: 375, w: "こころづきなし(形容詞)", m: "気にくわない・好感がもてない" },
+      { id: 376, w: "いまめかし(形容詞)", m: "①現代風だ・当世風だ ②目新しい・派手だ" },
+      { id: 377, w: "こころやる(動詞)", m: "気を晴らす・心を慰める" },
+      { id: 378, w: "すまふ(動詞)", m: "①抵抗する・争う ②辞退する・断る" },
+      { id: 379, w: "つごもり(名詞)", m: "①月の下旬 ②月の末日" },
+      { id: 380, w: "ゆくりなし(形容詞)", m: "思いがけない・突然だ" },
+      { id: 381, w: "なんでふ(連体詞/副詞)", m: "①［連体］どういう・何という ②［副］どうして〜か" },
+      { id: 382, w: "ひとやりならず(連語)", m: "自分自身の気持ちから" },
+      { id: 383, w: "やつす(動詞)", m: "①身なりを目立たなくする ②出家する" },
+      { id: 384, w: "あからめ(名詞)", m: "よそ見・わき見" },
+      { id: 385, w: "あくがる(動詞)", m: "①さまよい出る・さまよい歩く ②体から抜け出す ③奪われる・うわの空になる" },
+      { id: 386, w: "あなかま(感動詞)", m: "ああ、やかましい・しっ、静かに" },
+      { id: 387, w: "かたくななり(形容動詞)", m: "①頑固だ・ものわかりが悪い ②情趣を解さない・愚かで教養がない" },
+      { id: 388, w: "すかす(動詞)", m: "①だます ②機嫌をとる" },
+      { id: 389, w: "しほたる(動詞)", m: "袖が濡れる・涙を流す" },
+      { id: 390, w: "ことわる(動詞)", m: "①判断する・判定する ②事情を説明する" },
+      { id: 391, w: "ほだし(名詞)", m: "束縛するもの・肉親" },
+      { id: 392, w: "あやなし(形容詞)", m: "①筋が通らない・道理に合わない ②無意味だ・つまらない" },
+      { id: 393, w: "えならず(連語)", m: "①何とも言えないほどだ・並一通りでない ②何とも言えないほどすばらしい" },
+      { id: 394, w: "こうず(動詞)", m: "疲れる" },
+      { id: 395, w: "たえて(副詞)", m: "①すっかり ②少しも・まったく・決して" },
+      { id: 396, w: "つきづきし(形容詞)", m: "似つかわしい・ふさわしい・調和が取れている" },
+      { id: 397, w: "あれかにもあらず(連語)", m: "自分か他人かわからない・茫然自失の状態である" },
+      { id: 398, w: "かたほなり(形容動詞)", m: "不十分だ・未熟だ" },
+      { id: 399, w: "けしからず(連語)", m: "異様だ" },
+      { id: 400, w: "なめし(形容詞)", m: "無礼だ・失礼だ" }
+    ];
+
+    // Firebase Setup (optional global injection support)
+    let auth = null, db = null, currentUser = null;
+    const appId = typeof __app_id !== "undefined" ? __app_id : "kobun400";
+    const SAVED_CRED_KEY = "kobun400_saved_cred";
+    let autoLoginTried = false;
+    try {
+      const cfg = {
+        apiKey: "AIzaSyAxYfaHN27-N4x4MuKjKSrrPxCuoJP1ZDc",
+        authDomain: "kotancloud-b6079.firebaseapp.com",
+        projectId: "kotancloud-b6079",
+        storageBucket: "kotancloud-b6079.firebasestorage.app",
+        messagingSenderId: "124139808538",
+        appId: "1:124139808538:web:1fcdca8fd2a0d557d66ea3",
+        measurementId: "G-7L31HZDJCZ"
+      };
+      if (cfg) {
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        // ログイン保持の設定が完了してから認証状態の監視を開始する
+        (async () => {
+          try {
+            await setPersistence(auth, browserLocalPersistence);
+          } catch (e) {
+            console.warn("Persistence error:", e);
+          }
+          // リダイレクト方式でGoogleログインから戻ってきた場合の結果を受け取る
+          try {
+            const redirectCred = await getRedirectResult(auth);
+            if (redirectCred && redirectCred.user) {
+              currentUser = redirectCred.user;
+              if (!displayName) {
+                displayName = redirectCred.user.displayName || (redirectCred.user.email ? redirectCred.user.email.split("@")[0] : "名無し");
+              }
+              await saveToCloud();
+              await syncPublicRanking();
+            }
+          } catch (e) {
+            console.warn("Redirect result error:", e);
+          }
+          onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            updateAuthUI();
+            if (user) {
+              await loadFromCloud(user.uid);
+              updateHomeStats();
+              renderList();
+            } else if (!autoLoginTried) {
+              autoLoginTried = true;
+              try {
+                const raw = localStorage.getItem(SAVED_CRED_KEY);
+                if (raw) {
+                  const saved = JSON.parse(raw);
+                  if (saved && saved.email && saved.pass) {
+                    await signInWithEmailAndPassword(auth, saved.email, saved.pass);
+                  }
+                }
+              } catch (err) {
+                console.warn("Auto login failed:", err);
+              }
+            }
+          });
+        })();
+      }
+    } catch (e) {
+      console.warn("Firebase not configured:", e);
+    }
+
+    // History state: key = `${id}_${w}` -> array of "fast" | "slow" | "ng" (max 5)
+    let historyMap = {};
+    let recentOrder = [];
+    let displayName = "";
+    // dailyStats: { "YYYY-MM-DD": { attempts, correct, wrong } }
+    let dailyStats = {};
+    let totalStats = { attempts: 0, correct: 0, wrong: 0 };
+
+    const wordKey = (item) => `${item.id}_${item.w}`;
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    async function saveToCloud() {
+      if (!db || !currentUser) return;
+      try {
+        const ref = doc(db, "artifacts", appId, "users", currentUser.uid, "data", "history");
+        await setDoc(ref, { historyMap, recentOrder, dailyStats, totalStats, displayName }, { merge: true });
+      } catch (e) {
+        console.warn("Cloud save error:", e);
+      }
+    }
+
+    async function syncPublicRanking() {
+      if (!db || !currentUser) return;
+      try {
+        const lbRef = doc(db, "artifacts", appId, "public", "data", "leaderboard", currentUser.uid);
+        await setDoc(lbRef, {
+          uid: currentUser.uid,
+          name: displayName || (currentUser.email ? currentUser.email.split("@")[0] : "名無し"),
+          totalCorrect: totalStats.correct || 0,
+          totalAttempts: totalStats.attempts || 0,
+          totalWrong: totalStats.wrong || 0,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Ranking sync error:", e);
+      }
+    }
+
+    async function loadFromCloud(uid) {
+      if (!db) return;
+      try {
+        const ref = doc(db, "artifacts", appId, "users", uid, "data", "history");
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          historyMap = data.historyMap || {};
+          recentOrder = data.recentOrder || [];
+          dailyStats = data.dailyStats || {};
+          totalStats = data.totalStats || { attempts: 0, correct: 0, wrong: 0 };
+          displayName = data.displayName || "";
+        }
+        if (!displayName && currentUser?.email) {
+          displayName = currentUser.email.split("@")[0];
+        }
+        updateAuthUI();
+      } catch (e) {
+        console.warn("Cloud load error:", e);
+      }
+    }
+
+    async function recordQuizResultStats(correctCount, wrongCount) {
+      const today = getTodayKey();
+      const attempts = correctCount + wrongCount;
+      if (!dailyStats[today]) dailyStats[today] = { attempts: 0, correct: 0, wrong: 0 };
+      dailyStats[today].attempts += attempts;
+      dailyStats[today].correct += correctCount;
+      dailyStats[today].wrong += wrongCount;
+
+      totalStats.attempts = (totalStats.attempts || 0) + attempts;
+      totalStats.correct = (totalStats.correct || 0) + correctCount;
+      totalStats.wrong = (totalStats.wrong || 0) + wrongCount;
+
+      if (currentUser) {
+        await saveToCloud();
+        await syncPublicRanking();
+      }
+    }
+
+    async function renderRankingView() {
+      document.getElementById("rk-total-attempts").textContent = totalStats.attempts || 0;
+      document.getElementById("rk-total-correct").textContent = totalStats.correct || 0;
+      document.getElementById("rk-total-wrong").textContent = totalStats.wrong || 0;
+
+      const myNameEl = document.getElementById("rk-my-name");
+      const editBtn = document.getElementById("rk-edit-name-btn");
+      const loginPromptBtn = document.getElementById("rk-login-prompt-btn");
+      if (currentUser) {
+        myNameEl.textContent = displayName || (currentUser.email ? currentUser.email.split("@")[0] : "名無し");
+        editBtn.style.display = "inline-block";
+        loginPromptBtn.style.display = "none";
+      } else {
+        myNameEl.textContent = "未ログイン（ログインするとランキング参加）";
+        editBtn.style.display = "none";
+        loginPromptBtn.style.display = "inline-block";
+      }
+
+      // Daily list
+      const dailyListEl = document.getElementById("rk-daily-list");
+      const dates = Object.keys(dailyStats).sort((a, b) => b.localeCompare(a));
+      if (!dates.length) {
+        dailyListEl.innerHTML = `<div class="list-item" style="text-align:center;color:var(--muted);font-weight:700;">まだ単語テストの記録がありません。</div>`;
+      } else {
+        dailyListEl.innerHTML = dates.map((dt) => {
+          const s = dailyStats[dt];
+          return `
+            <div class="daily-item">
+              <div class="daily-date">${dt}</div>
+              <div class="daily-badges">
+                <span style="color:var(--navy);">挑戦 ${s.attempts}</span>
+                <span style="color:var(--blue);">正解 ${s.correct}</span>
+                <span style="color:var(--red);">誤答 ${s.wrong}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Public leaderboard
+      const boardEl = document.getElementById("rk-board-list");
+      if (!db) {
+        boardEl.innerHTML = `<div class="list-item" style="text-align:center;color:var(--muted);font-weight:700;">Firebase未接続のためランキングは表示できません。</div>`;
+        return;
+      }
+      boardEl.innerHTML = `<div class="list-item" style="text-align:center;color:var(--muted);font-weight:700;">読み込み中...</div>`;
+      try {
+        const colRef = collection(db, "artifacts", appId, "public", "data", "leaderboard");
+        const snap = await getDocs(colRef);
+        const rows = [];
+        snap.forEach((d) => rows.push(d.data()));
+        rows.sort((a, b) => (b.totalCorrect || 0) - (a.totalCorrect || 0) || (b.totalAttempts || 0) - (a.totalAttempts || 0));
+        if (!rows.length) {
+          boardEl.innerHTML = `<div class="list-item" style="text-align:center;color:var(--muted);font-weight:700;">まだランキングデータがありません。</div>`;
+          return;
+        }
+        boardEl.innerHTML = rows.slice(0, 50).map((r, i) => {
+          const isMe = currentUser && r.uid === currentUser.uid;
+          const cls = `rank-item${isMe ? " is-me" : ""}${i < 3 ? " is-top" : ""}`;
+          return `
+            <div class="${cls}">
+              <div class="rank-left">
+                <span class="rank-num">${i + 1}</span>
+                <span class="rank-name">${r.name || "名無し"}${isMe ? "（あなた）" : ""}</span>
+              </div>
+              <span class="rank-score">${r.totalCorrect || 0} 問正解</span>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        boardEl.innerHTML = `<div class="list-item" style="text-align:center;color:var(--red);font-weight:700;">ランキングの取得に失敗しました。</div>`;
+      }
+    }
+
+    function record(item, result) {
+      const k = wordKey(item);
+      if (!historyMap[k]) historyMap[k] = [];
+      historyMap[k].push(result);
+      if (historyMap[k].length > 5) historyMap[k].shift();
+      recentOrder = [k, ...recentOrder.filter((x) => x !== k)];
+      updateHomeStats();
+      saveToCloud();
+    }
+
+    async function confirmReset() {
+      historyMap = {};
+      recentOrder = [];
+      dailyStats = {};
+      totalStats = { attempts: 0, correct: 0, wrong: 0 };
+      updateHomeStats();
+      renderList();
+      if (currentUser) {
+        await saveToCloud();
+        await syncPublicRanking();
+      }
+      if (views.ranking.classList.contains("active")) {
+        renderRankingView();
+      }
+      closeDrawer();
+    }
+
+    function getDotsHtml(item, showLabel = true) {
+      const arr = historyMap[wordKey(item)] || [];
+      let html = showLabel ? `<span class="hist-lbl">履歴</span>` : "";
+      for (let i = 0; i < 5; i++) {
+        const cls = arr[i] || "";
+        html += `<span class="hdot ${cls}"></span>`;
+      }
+      return html;
+    }
+
+    // Navigation
+    const views = {
+      home: document.getElementById("view-home"),
+      setup: document.getElementById("view-setup"),
+      quiz: document.getElementById("view-quiz"),
+      result: document.getElementById("view-result"),
+      fc: document.getElementById("view-fc"),
+      list: document.getElementById("view-list"),
+      ranking: document.getElementById("view-ranking")
+    };
+    let quizTimerId = null;
+
+    function showView(name) {
+      if (quizTimerId) { clearInterval(quizTimerId); quizTimerId = null; }
+      Object.values(views).forEach((v) => v.classList.remove("active"));
+      views[name].classList.add("active");
+      closeDrawer();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (name === "home") updateHomeStats();
+      if (name === "list") renderList();
+      if (name === "fc") { buildFcList(); renderFlashcard(); }
+      if (name === "ranking") renderRankingView();
+    }
+
+    // Drawer
+    const menuBtn = document.getElementById("menu-btn");
+    const drawer = document.getElementById("drawer");
+    const drawerBackdrop = document.getElementById("drawer-backdrop");
+    function toggleDrawer() {
+      const open = !drawer.classList.contains("open");
+      drawer.classList.toggle("open", open);
+      drawerBackdrop.classList.toggle("open", open);
+      menuBtn.classList.toggle("is-open", open);
+    }
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+      menuBtn.classList.remove("is-open");
+    }
+    menuBtn.addEventListener("click", toggleDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    document.getElementById("brand-home")?.addEventListener("click", () => showView("home"));
+    document.getElementById("nav-home")?.addEventListener("click", () => showView("home"));
+    document.getElementById("nav-setup")?.addEventListener("click", () => showView("setup"));
+    document.getElementById("nav-fc")?.addEventListener("click", () => showView("fc"));
+    document.getElementById("nav-list")?.addEventListener("click", () => showView("list"));
+    document.getElementById("nav-ranking")?.addEventListener("click", () => showView("ranking"));
+    document.getElementById("go-setup-btn")?.addEventListener("click", () => showView("setup"));
+    document.getElementById("go-fc-btn")?.addEventListener("click", () => showView("fc"));
+    document.getElementById("go-list-btn")?.addEventListener("click", () => showView("list"));
+    document.getElementById("go-ranking-btn")?.addEventListener("click", () => showView("ranking"));
+    document.getElementById("menu-reset-btn")?.addEventListener("click", confirmReset);
+    document.getElementById("list-reset-btn")?.addEventListener("click", confirmReset);
+
+    // Ranking tabs
+    document.getElementById("rk-tab-board")?.addEventListener("click", () => {
+      document.getElementById("rk-tab-board").classList.add("active");
+      document.getElementById("rk-tab-daily").classList.remove("active");
+      document.getElementById("rk-board-panel").style.display = "block";
+      document.getElementById("rk-daily-panel").style.display = "none";
+    });
+    document.getElementById("rk-tab-daily")?.addEventListener("click", () => {
+      document.getElementById("rk-tab-daily").classList.add("active");
+      document.getElementById("rk-tab-board").classList.remove("active");
+      document.getElementById("rk-board-panel").style.display = "none";
+      document.getElementById("rk-daily-panel").style.display = "block";
+    });
+    document.getElementById("rk-login-prompt-btn")?.addEventListener("click", () => {
+      authMsg.textContent = auth ? "" : "Firebase設定が未接続です";
+      authModal.classList.add("open");
+    });
+
+    // Home stats
+    function updateHomeStats() {
+      document.getElementById("stat-total").textContent = WORDS.length;
+      const keys = Object.keys(historyMap);
+      document.getElementById("stat-studied").textContent = keys.length;
+      const wrongCount = keys.filter((k) => historyMap[k].includes("ng")).length;
+      document.getElementById("stat-wrong").textContent = wrongCount;
+    }
+
+    // Auth Modal
+    const authModal = document.getElementById("auth-modal");
+    const authMsg = document.getElementById("auth-msg");
+    const profileModal = document.getElementById("profile-modal");
+    const profileMsg = document.getElementById("profile-msg");
+    const deleteAccountModal = document.getElementById("delete-account-modal");
+    const deleteAccountMsg = document.getElementById("delete-account-msg");
+    function updateAuthUI() {
+      const mini = document.getElementById("auth-status-mini");
+      const openBtn = document.getElementById("open-auth-btn");
+      const profileBtn = document.getElementById("open-profile-btn");
+      const outBtn = document.getElementById("logout-btn");
+      const delBtn = document.getElementById("open-delete-account-btn");
+      if (currentUser) {
+        mini.textContent = `ログイン中: ${displayName || currentUser.email || "クラウド同期中"}`;
+        openBtn.style.display = "none";
+        profileBtn.style.display = "flex";
+        outBtn.style.display = "flex";
+        delBtn.style.display = "flex";
+      } else {
+        mini.textContent = auth ? "未ログイン（端末内のみ）" : "未設定（端末内のみ）";
+        openBtn.style.display = "flex";
+        profileBtn.style.display = "none";
+        outBtn.style.display = "none";
+        delBtn.style.display = "none";
+      }
+    }
+    document.getElementById("open-delete-account-btn")?.addEventListener("click", () => {
+      closeDrawer();
+      deleteAccountMsg.textContent = "";
+      deleteAccountModal.classList.add("open");
+    });
+    document.getElementById("delete-account-close-btn")?.addEventListener("click", () => {
+      deleteAccountModal.classList.remove("open");
+    });
+    document.getElementById("delete-account-confirm-btn")?.addEventListener("click", async () => {
+      if (!auth || !currentUser) return;
+      const uid = currentUser.uid;
+      try {
+        if (db) {
+          await deleteDoc(doc(db, "artifacts", appId, "users", uid, "data", "history"));
+          await deleteDoc(doc(db, "artifacts", appId, "public", "data", "leaderboard", uid));
+        }
+        await deleteUser(currentUser);
+        try { localStorage.removeItem(SAVED_CRED_KEY); } catch (e) {}
+        historyMap = {};
+        recentOrder = [];
+        dailyStats = {};
+        totalStats = { attempts: 0, correct: 0, wrong: 0 };
+        displayName = "";
+        currentUser = null;
+        updateAuthUI();
+        updateHomeStats();
+        renderList();
+        if (views.ranking.classList.contains("active")) renderRankingView();
+        deleteAccountModal.classList.remove("open");
+      } catch (e) {
+        if (e.code === "auth/requires-recent-login") {
+          deleteAccountMsg.textContent = "セキュリティのため、一度ログアウトして再ログインしてから削除してください。";
+        } else {
+          deleteAccountMsg.textContent = "削除失敗: " + e.message;
+        }
+      }
+    });
+    const openProfileModal = () => {
+      closeDrawer();
+      profileMsg.textContent = "";
+      document.getElementById("profile-name-input").value = displayName || "";
+      profileModal.classList.add("open");
+    };
+    document.getElementById("open-profile-btn")?.addEventListener("click", openProfileModal);
+    document.getElementById("rk-edit-name-btn")?.addEventListener("click", openProfileModal);
+    document.getElementById("profile-close-btn")?.addEventListener("click", () => profileModal.classList.remove("open"));
+    document.getElementById("profile-save-btn")?.addEventListener("click", async () => {
+      const newName = (document.getElementById("profile-name-input").value || "").trim();
+      if (!newName) { profileMsg.textContent = "表示名を入力してください"; return; }
+      displayName = newName;
+      await saveToCloud();
+      await syncPublicRanking();
+      updateAuthUI();
+      profileModal.classList.remove("open");
+      if (views.ranking.classList.contains("active")) renderRankingView();
+    });
+
+    document.getElementById("open-auth-btn")?.addEventListener("click", () => {
+      closeDrawer();
+      authMsg.textContent = auth ? "" : "Firebase設定が未接続です";
+      document.getElementById("auth-modal-title").textContent = "クラウド同期（Firebase）";
+      document.getElementById("auth-main-panel").style.display = "block";
+      document.getElementById("auth-signup-choice-panel").style.display = "none";
+      document.getElementById("auth-signup-email-panel").style.display = "none";
+      authModal.classList.add("open");
+    });
+    document.getElementById("toggle-pass-btn")?.addEventListener("click", () => {
+      const passInput = document.getElementById("auth-pass");
+      const toggleBtn = document.getElementById("toggle-pass-btn");
+      if (passInput.type === "password") {
+        passInput.type = "text";
+        toggleBtn.textContent = "非表示";
+      } else {
+        passInput.type = "password";
+        toggleBtn.textContent = "表示";
+      }
+    });
+    document.getElementById("toggle-signup-pass-btn")?.addEventListener("click", () => {
+      const passInput = document.getElementById("signup-pass");
+      const toggleBtn = document.getElementById("toggle-signup-pass-btn");
+      if (passInput.type === "password") {
+        passInput.type = "text";
+        toggleBtn.textContent = "非表示";
+      } else {
+        passInput.type = "password";
+        toggleBtn.textContent = "表示";
+      }
+    });
+    document.getElementById("auth-close-btn")?.addEventListener("click", () => authModal.classList.remove("open"));
+    document.getElementById("auth-login-btn")?.addEventListener("click", async () => {
+      if (!auth) { authMsg.textContent = "Firebase設定が未接続です"; return; }
+      const email = document.getElementById("auth-email").value.trim();
+      const pass = document.getElementById("auth-pass").value;
+      const remember = document.getElementById("auth-remember")?.checked;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        try {
+          if (remember) {
+            localStorage.setItem(SAVED_CRED_KEY, JSON.stringify({ email, pass }));
+          } else {
+            localStorage.removeItem(SAVED_CRED_KEY);
+          }
+        } catch (e) {}
+        authModal.classList.remove("open");
+      } catch (e) { authMsg.textContent = "ログイン失敗: " + e.message; }
+    });
+    // 「新規登録」ボタンを押したら登録方法の選択画面へ切り替える
+    document.getElementById("auth-signup-open-btn")?.addEventListener("click", () => {
+      if (!auth) { authMsg.textContent = "Firebase設定が未接続です"; return; }
+      document.getElementById("auth-signup-msg").textContent = "";
+      document.getElementById("auth-modal-title").textContent = "新規登録";
+      document.getElementById("auth-main-panel").style.display = "none";
+      document.getElementById("auth-signup-email-panel").style.display = "none";
+      document.getElementById("auth-signup-choice-panel").style.display = "block";
+    });
+    document.getElementById("auth-signup-back-btn")?.addEventListener("click", () => {
+      document.getElementById("auth-modal-title").textContent = "クラウド同期（Firebase）";
+      document.getElementById("auth-signup-choice-panel").style.display = "none";
+      document.getElementById("auth-signup-email-panel").style.display = "none";
+      document.getElementById("auth-main-panel").style.display = "block";
+    });
+    // 「メールアドレスで登録」を押したら専用フォームへ切り替える
+    document.getElementById("auth-signup-email-open-btn")?.addEventListener("click", () => {
+      document.getElementById("signup-email-msg").textContent = "";
+      document.getElementById("auth-modal-title").textContent = "メールアドレスで登録";
+      document.getElementById("auth-signup-choice-panel").style.display = "none";
+      document.getElementById("auth-signup-email-panel").style.display = "block";
+    });
+    document.getElementById("auth-signup-email-back-btn")?.addEventListener("click", () => {
+      document.getElementById("auth-modal-title").textContent = "新規登録";
+      document.getElementById("auth-signup-email-panel").style.display = "none";
+      document.getElementById("auth-signup-choice-panel").style.display = "block";
+    });
+    // メールアドレスで登録（専用フォームから実行）
+    document.getElementById("auth-signup-submit-btn")?.addEventListener("click", async () => {
+      const signupMsg = document.getElementById("signup-email-msg");
+      if (!auth) { signupMsg.textContent = "Firebase設定が未接続です"; return; }
+      const nameVal = (document.getElementById("signup-name").value || "").trim();
+      const email = document.getElementById("signup-email").value.trim();
+      const pass = document.getElementById("signup-pass").value;
+      const remember = document.getElementById("signup-remember")?.checked;
+      if (!nameVal) { signupMsg.textContent = "ランキング表示名を入力してください"; return; }
+      if (!email) { signupMsg.textContent = "メールアドレスを入力してください"; return; }
+      if (!pass || pass.length < 6) { signupMsg.textContent = "パスワードは6文字以上で入力してください"; return; }
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        try {
+          if (remember) {
+            localStorage.setItem(SAVED_CRED_KEY, JSON.stringify({ email, pass }));
+          } else {
+            localStorage.removeItem(SAVED_CRED_KEY);
+          }
+        } catch (e) {}
+        displayName = nameVal;
+        currentUser = cred.user;
+        await saveToCloud();
+        await syncPublicRanking();
+        updateAuthUI();
+        authModal.classList.remove("open");
+      } catch (e) { signupMsg.textContent = "登録失敗: " + e.message; }
+    });
+    // Googleログイン・新規登録の共通処理
+    async function handleGoogleAuth(msgEl) {
+      if (!auth) { msgEl.textContent = "Firebase設定が未接続です"; return; }
+      msgEl.textContent = "";
+      try {
+        const provider = new GoogleAuthProvider();
+        const cred = await signInWithPopup(auth, provider);
+        currentUser = cred.user;
+        if (!displayName) {
+          displayName = cred.user.displayName || (cred.user.email ? cred.user.email.split("@")[0] : "名無し");
+        }
+        await saveToCloud();
+        await syncPublicRanking();
+        updateAuthUI();
+        authModal.classList.remove("open");
+      } catch (e) {
+        if (e.code === "auth/unauthorized-domain") {
+          msgEl.textContent = "このURLはFirebaseの「承認済みドメイン」に未登録です。Authentication → Settings → 承認済みドメイン に現在のドメインを追加してください。";
+        } else if (e.code === "auth/operation-not-allowed") {
+          msgEl.textContent = "FirebaseでGoogleログインが有効になっていません。Authentication → Sign-in method で有効にしてください。";
+        } else if (e.code === "auth/popup-blocked" || e.code === "auth/cancelled-popup-request") {
+          try {
+            const provider = new GoogleAuthProvider();
+            await signInWithRedirect(auth, provider);
+          } catch (re) {
+            msgEl.textContent = "Googleログイン失敗: " + re.message;
+          }
+        } else {
+          msgEl.textContent = "Googleログイン失敗: " + e.message;
+        }
+      }
+    }
+    document.getElementById("auth-google-btn")?.addEventListener("click", () => handleGoogleAuth(authMsg));
+    document.getElementById("auth-signup-google-btn")?.addEventListener("click", () => handleGoogleAuth(document.getElementById("auth-signup-msg")));
+    document.getElementById("logout-btn")?.addEventListener("click", async () => {
+      try { localStorage.removeItem(SAVED_CRED_KEY); } catch (e) {}
+      if (auth) await signOut(auth);
+      closeDrawer();
+    });
+
+    // Quiz Setup
+    let quizMode = "w2m";
+    let quizCount = 10;
+    document.querySelectorAll(".mode-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-option").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        quizMode = btn.dataset.mode;
+      });
+    });
+    document.querySelectorAll(".pill-btn[data-count]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-btn[data-count]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        quizCount = Number(btn.dataset.count);
+      });
+    });
+    document.getElementById("quiz-all-range")?.addEventListener("click", () => {
+      document.getElementById("quiz-start").value = 1;
+      document.getElementById("quiz-end").value = 400;
+    });
+
+    // Quiz Logic
+    let quizPool = [];
+    let quizIdx = 0;
+    let quizStartTime = 0;
+    let quizResults = [];
+    let answered = false;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz(customList = null) {
+      if (customList) {
+        quizPool = shuffle(customList);
+      } else {
+        const s = Number(document.getElementById("quiz-start").value) || 1;
+        const e = Number(document.getElementById("quiz-end").value) || 400;
+        const candidates = WORDS.filter((x) => x.id >= s && x.id <= e);
+        quizPool = shuffle(candidates.length >= 4 ? candidates : WORDS).slice(0, quizCount);
+      }
+      quizIdx = 0;
+      quizResults = [];
+      showView("quiz");
+      renderQuestion();
+    }
+
+    document.getElementById("start-quiz-btn")?.addEventListener("click", () => startQuiz());
+    document.getElementById("retry-same-btn")?.addEventListener("click", () => startQuiz());
+    document.getElementById("retry-wrong-btn")?.addEventListener("click", () => {
+      const wrongs = quizResults.filter((r) => r.status === "ng").map((r) => r.item);
+      if (wrongs.length) startQuiz(wrongs);
+    });
+    document.getElementById("result-home-btn")?.addEventListener("click", () => showView("home"));
+
+    function showJudgeMark(status) {
+      const el = document.getElementById("judge-mark");
+      el.className = "judge-mark";
+      void el.offsetWidth;
+      el.textContent = status === "fast" ? "◎" : status === "slow" ? "◯" : "×";
+      el.classList.add(status, "animate");
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = quizPool[quizIdx];
+      document.getElementById("feedback-box").classList.remove("show");
+      document.getElementById("q-counter").textContent = `第 ${quizIdx + 1} / ${quizPool.length} 問`;
+      document.getElementById("q-mode-chip").textContent = quizMode === "w2m" ? "古語 → 意味" : "意味 → 古語";
+      document.getElementById("q-progress-fill").style.width = `${((quizIdx + 1) / quizPool.length) * 100}%`;
+      document.getElementById("q-prompt-lbl").textContent = quizMode === "w2m" ? "次の古文単語の意味は？" : "次の意味に当てはまる古文単語は？";
+      document.getElementById("q-hist-dots").innerHTML = getDotsHtml(item, true);
+
+      const qWord = document.getElementById("q-word");
+      if (quizMode === "w2m") {
+        qWord.textContent = `${item.id}. ${item.w}`;
+        qWord.classList.remove("is-meaning");
+      } else {
+        qWord.textContent = item.m;
+        qWord.classList.add("is-meaning");
+      }
+
+      const distractors = shuffle(WORDS.filter((x) => wordKey(x) !== wordKey(item))).slice(0, 3);
+      const options = shuffle([item, ...distractors]);
+
+      const list = document.getElementById("options-list");
+      list.innerHTML = "";
+      options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-num">${i + 1}</span><span class="opt-text">${quizMode === "w2m" ? opt.m : `${opt.id}. ${opt.w}`}</span>`;
+        btn.addEventListener("click", () => handleAnswer(opt, item, btn));
+        list.appendChild(btn);
+      });
+
+      if (quizTimerId) clearInterval(quizTimerId);
+      quizStartTime = performance.now();
+      const timerEl = document.getElementById("q-timer");
+      timerEl.textContent = "0.0 秒";
+      quizTimerId = setInterval(() => {
+        const sec = (performance.now() - quizStartTime) / 1000;
+        timerEl.textContent = `${sec.toFixed(1)} 秒`;
+      }, 100);
+    }
+
+    function handleAnswer(chosen, correct, btnEl) {
+      if (answered) return;
+      answered = true;
+      if (quizTimerId) { clearInterval(quizTimerId); quizTimerId = null; }
+      const sec = (performance.now() - quizStartTime) / 1000;
+      const isRight = wordKey(chosen) === wordKey(correct);
+      const status = isRight ? (sec <= 3.0 ? "fast" : "slow") : "ng";
+
+      document.querySelectorAll(".opt-btn").forEach((b) => {
+        b.disabled = true;
+        if (b.querySelector(".opt-text").textContent === (quizMode === "w2m" ? correct.m : `${correct.id}. ${correct.w}`)) {
+          b.classList.add(status === "slow" ? "is-slow" : "is-correct");
+        }
+      });
+      if (!isRight) btnEl.classList.add("is-wrong");
+
+      record(correct, status);
+      quizResults.push({ item: correct, status, sec });
+      showJudgeMark(status);
+
+      if (isRight) {
+        setTimeout(() => goNextQuestion(), 650);
+      } else {
+        document.getElementById("fb-time").textContent = `${sec.toFixed(1)} 秒`;
+        document.getElementById("fb-correct-word").textContent = `${correct.id}. ${correct.w}`;
+        document.getElementById("fb-correct-mean").textContent = correct.m;
+        document.getElementById("fb-chosen-word").textContent = `${chosen.id}. ${chosen.w}`;
+        document.getElementById("fb-chosen-mean").textContent = chosen.m;
+        document.getElementById("feedback-box").classList.add("show");
+      }
+    }
+
+    function goNextQuestion() {
+      quizIdx++;
+      if (quizIdx < quizPool.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+    document.getElementById("next-q-btn")?.addEventListener("click", goNextQuestion);
+
+    function showResult() {
+      showView("result");
+      const total = quizResults.length;
+      const fast = quizResults.filter((r) => r.status === "fast").length;
+      const slow = quizResults.filter((r) => r.status === "slow").length;
+      const ng = quizResults.filter((r) => r.status === "ng").length;
+      const correct = fast + slow;
+      const rate = total ? Math.round((correct / total) * 100) : 0;
+
+      recordQuizResultStats(correct, ng);
+
+      document.getElementById("result-score").textContent = `${correct} / ${total}`;
+      document.getElementById("result-rate").textContent = `正答率 ${rate}%`;
+
+      const p1 = (fast / total) * 100;
+      const p2 = p1 + (slow / total) * 100;
+      document.getElementById("result-donut").style.background =
+        `conic-gradient(var(--blue) 0% ${p1}%, var(--orange) ${p1}% ${p2}%, var(--red) ${p2}% 100%)`;
+
+      document.getElementById("result-legend").innerHTML = `
+        <span><span class="dot dot-fast"></span>3秒以内 ${fast}</span>
+        <span><span class="dot dot-slow"></span>3秒以上 ${slow}</span>
+        <span><span class="dot dot-ng"></span>誤答 ${ng}</span>
+      `;
+      document.getElementById("retry-wrong-btn").style.display = ng > 0 ? "block" : "none";
+
+      const review = document.getElementById("review-list");
+      review.innerHTML = quizResults.map((r) => `
+        <div class="review-item">
+          <div>
+            <div class="review-word">${r.item.id}. ${r.item.w}</div>
+            <div class="review-mean">${r.item.m}</div>
+          </div>
+          <span class="review-badge ${r.status}">${r.status === "ng" ? "誤答" : `${r.sec.toFixed(1)}秒`}</span>
+        </div>
+      `).join("");
+    }
+
+    // Flashcards
+    let fcFilter = "all";
+    let fcDir = "w2m";
+    let fcList = [...WORDS];
+    let fcIdx = 0;
+
+    function buildFcList() {
+      const s = Number(document.getElementById("fc-start").value) || 1;
+      const e = Number(document.getElementById("fc-end").value) || 400;
+      let list = WORDS.filter((x) => x.id >= s && x.id <= e);
+      if (fcFilter === "wrong") {
+        list = list.filter((x) => (historyMap[wordKey(x)] || []).includes("ng"));
+      }
+      fcList = list.length ? list : [...WORDS];
+      if (fcIdx >= fcList.length) fcIdx = 0;
+    }
+
+    function renderFlashcard() {
+      const card = document.getElementById("fc-card");
+      card.classList.remove("is-flipped");
+      const item = fcList[fcIdx];
+      document.getElementById("fc-counter").textContent = `${fcIdx + 1} / ${fcList.length}`;
+      document.getElementById("fc-progress-fill").style.width = `${((fcIdx + 1) / fcList.length) * 100}%`;
+      document.getElementById("fc-hist-dots").innerHTML = getDotsHtml(item, true);
+
+      const frontBadge = document.getElementById("fc-front-badge");
+      const backBadge = document.getElementById("fc-back-badge");
+      const frontText = document.getElementById("fc-front-text");
+      const backText = document.getElementById("fc-back-text");
+      if (fcDir === "w2m") {
+        frontBadge.textContent = "古語";
+        backBadge.textContent = "意味";
+        frontText.textContent = `${item.id}. ${item.w}`;
+        frontText.classList.remove("is-meaning");
+        backText.textContent = item.m;
+      } else {
+        frontBadge.textContent = "意味";
+        backBadge.textContent = "古語";
+        frontText.textContent = item.m;
+        frontText.classList.add("is-meaning");
+        backText.textContent = `${item.id}. ${item.w}`;
+      }
+    }
+
+    document.getElementById("fc-card")?.addEventListener("click", () => {
+      document.getElementById("fc-card").classList.toggle("is-flipped");
+    });
+    document.getElementById("fc-filter-all")?.addEventListener("click", () => {
+      fcFilter = "all";
+      document.getElementById("fc-filter-all").classList.add("active");
+      document.getElementById("fc-filter-wrong").classList.remove("active");
+      fcIdx = 0; buildFcList(); renderFlashcard();
+    });
+    document.getElementById("fc-filter-wrong")?.addEventListener("click", () => {
+      fcFilter = "wrong";
+      document.getElementById("fc-filter-wrong").classList.add("active");
+      document.getElementById("fc-filter-all").classList.remove("active");
+      fcIdx = 0; buildFcList(); renderFlashcard();
+    });
+    document.getElementById("fc-dir-btn")?.addEventListener("click", () => {
+      fcDir = fcDir === "w2m" ? "m2w" : "w2m";
+      document.getElementById("fc-dir-btn").textContent = fcDir === "w2m" ? "表：古語 → 裏：意味" : "表：意味 → 裏：古語";
+      renderFlashcard();
+    });
+    document.getElementById("fc-shuffle-btn")?.addEventListener("click", () => {
+      fcList = shuffle(fcList);
+      fcIdx = 0;
+      renderFlashcard();
+    });
+    document.getElementById("fc-apply-range")?.addEventListener("click", () => {
+      fcIdx = 0; buildFcList(); renderFlashcard();
+    });
+    document.getElementById("fc-all-range")?.addEventListener("click", () => {
+      document.getElementById("fc-start").value = 1;
+      document.getElementById("fc-end").value = 400;
+      fcIdx = 0; buildFcList(); renderFlashcard();
+    });
+    document.getElementById("fc-ng-btn")?.addEventListener("click", () => {
+      record(fcList[fcIdx], "ng");
+      fcIdx = (fcIdx + 1) % fcList.length;
+      renderFlashcard();
+    });
+    document.getElementById("fc-ok-btn")?.addEventListener("click", () => {
+      record(fcList[fcIdx], "fast");
+      fcIdx = (fcIdx + 1) % fcList.length;
+      renderFlashcard();
+    });
+    document.getElementById("fc-prev-btn")?.addEventListener("click", () => {
+      fcIdx = (fcIdx - 1 + fcList.length) % fcList.length;
+      renderFlashcard();
+    });
+    document.getElementById("fc-next-btn")?.addEventListener("click", () => {
+      fcIdx = (fcIdx + 1) % fcList.length;
+      renderFlashcard();
+    });
+
+    // Swipe with drag tilt, blue/red gradient tint & fly-out motion
+    const fcStage = document.getElementById("fc-stage");
+    const fcCardEl = document.getElementById("fc-card");
+    const fcLabel = document.getElementById("fc-swipe-label");
+    const fcTints = [document.getElementById("fc-tint-front"), document.getElementById("fc-tint-back")];
+    const setSwipeTint = (dx) => {
+      const ratio = Math.min(1, Math.abs(dx) / 110);
+      if (Math.abs(dx) < 10) {
+        fcTints.forEach((t) => { if (t) t.style.opacity = "0"; });
+        return;
+      }
+      const grad = dx > 0
+        ? "linear-gradient(120deg, rgba(37, 99, 235, 0.04) 20%, rgba(37, 99, 235, 0.28) 100%)"
+        : "linear-gradient(240deg, rgba(220, 38, 38, 0.04) 20%, rgba(220, 38, 38, 0.28) 100%)";
+      fcTints.forEach((t) => {
+        if (!t) return;
+        t.style.background = grad;
+        t.style.opacity = String(ratio);
+      });
+    };
+    const clearSwipeTint = () => {
+      fcTints.forEach((t) => { if (t) t.style.opacity = "0"; });
+    };
+    let sx = 0, sy = 0, isSwiping = false;
+    fcStage.addEventListener("touchstart", (e) => {
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      isSwiping = false;
+      fcCardEl.classList.remove("is-leaving");
+      clearSwipeTint();
+    }, { passive: true });
+    fcStage.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+        isSwiping = true;
+        fcCardEl.classList.add("is-dragging");
+        const flipRot = fcCardEl.classList.contains("is-flipped") ? " rotateY(180deg)" : "";
+        const tilt = Math.max(-14, Math.min(14, dx * 0.05));
+        fcCardEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${tilt}deg)${flipRot}`;
+      }
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 12) {
+        setSwipeTint(dx);
+      } else {
+        clearSwipeTint();
+      }
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 22) {
+        fcLabel.textContent = dx > 0 ? "→ 覚えた" : "← まだ";
+        fcLabel.style.background = dx > 0 ? "var(--navy)" : "var(--red)";
+        fcLabel.classList.add("show");
+      } else if (Math.abs(dy) > 22) {
+        fcLabel.textContent = dy < 0 ? "↑ 次へ" : "↓ 前へ";
+        fcLabel.style.background = "var(--navy)";
+        fcLabel.classList.add("show");
+      } else {
+        fcLabel.classList.remove("show");
+      }
+    }, { passive: false });
+    fcStage.addEventListener("touchend", (e) => {
+      fcLabel.classList.remove("show");
+      fcCardEl.classList.remove("is-dragging");
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      const finishSwipe = (tx, ty, rot, action) => {
+        fcCardEl.classList.add("is-leaving");
+        const flipRot = fcCardEl.classList.contains("is-flipped") ? " rotateY(180deg)" : "";
+        fcCardEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg)${flipRot}`;
+        setTimeout(() => {
+          action();
+          clearSwipeTint();
+          fcCardEl.classList.remove("is-leaving");
+          fcCardEl.style.transform = "";
+          renderFlashcard();
+        }, 90);
+      };
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 24) {
+        const dir = dx > 0 ? 1 : -1;
+        setSwipeTint(dir * 120);
+        finishSwipe(dir * 340, dy * 0.4, dir * 18, () => {
+          record(fcList[fcIdx], dir > 0 ? "fast" : "ng");
+          fcIdx = (fcIdx + 1) % fcList.length;
+        });
+      } else if (Math.abs(dy) > 24) {
+        const dir = dy < 0 ? -1 : 1;
+        clearSwipeTint();
+        finishSwipe(0, dir * 240, 0, () => {
+          fcIdx = dy < 0 ? (fcIdx + 1) % fcList.length : (fcIdx - 1 + fcList.length) % fcList.length;
+        });
+      } else {
+        clearSwipeTint();
+        if (isSwiping) fcCardEl.style.transform = "";
+      }
+    });
+
+    // List View
+    let listSort = "id";
+    document.querySelectorAll(".pill-btn[data-sort]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-btn[data-sort]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        listSort = btn.dataset.sort;
+        renderList();
+      });
+    });
+    document.getElementById("list-search")?.addEventListener("input", renderList);
+
+    function renderList() {
+      const q = (document.getElementById("list-search").value || "").trim().toLowerCase();
+      let items = WORDS.filter((item) =>
+        !q || String(item.id).includes(q) || item.w.includes(q) || item.m.includes(q)
+      );
+      if (listSort === "recent") {
+        items.sort((a, b) => {
+          const ia = recentOrder.indexOf(wordKey(a));
+          const ib = recentOrder.indexOf(wordKey(b));
+          return (ia === -1 ? 9999 : ia) - (ib === -1 ? 9999 : ib);
+        });
+      } else if (listSort === "wrong") {
+        items.sort((a, b) => {
+          const wa = (historyMap[wordKey(a)] || []).filter((x) => x === "ng").length;
+          const wb = (historyMap[wordKey(b)] || []).filter((x) => x === "ng").length;
+          return wb - wa || a.id - b.id;
+        });
+      }
+      document.getElementById("list-count").textContent = `全 ${items.length} 語を表示中`;
+      document.getElementById("list-container").innerHTML = items.map((item) => {
+        const arr = historyMap[wordKey(item)] || [];
+        const wrongCnt = arr.filter((x) => x === "ng").length;
+        return `
+          <div class="list-item">
+            <div class="list-item-word">${item.id}. ${item.w}</div>
+            <div class="list-item-mean">${item.m}</div>
+            <div class="list-item-foot">
+              <div class="hist-dots">${getDotsHtml(item, false)}</div>
+              <span>解答 ${arr.length}回 / 誤答 ${wrongCnt}回</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    updateHomeStats();
+  </script>
+</body>
+</html>
